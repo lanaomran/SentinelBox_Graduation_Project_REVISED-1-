@@ -1,0 +1,129 @@
+\subsection{Security Architecture, Threat Model, and Trust Boundaries}
+\label{subsec:security-architecture-threat-model}
+
+This subsection defines security-oriented design considerations for the proposed SentinelBox architecture. It is a design specification for the prototype, not evidence that controls have already been implemented or tested. The threat model will be refined after the target hardware, software stack, event sources, deployment topology, and authorized Fortinet environment are confirmed.
+
+\subsubsection{Assets and Security Objectives}
+
+The initial threat model considers the following assets:
+\begin{itemize}
+\item \textbf{Monitored environment:} IoT devices, network services, firewall policies, and business systems whose availability and integrity must not be disrupted by the prototype.
+\item \textbf{Security telemetry:} raw or normalized events, device identifiers, timestamps, alert records, and source metadata.
+\item \textbf{Decision evidence:} detection outputs, model identifiers, risk factors, explanations, recommendations, and administrator decisions.
+\item \textbf{Appliance configuration:} network settings, integration endpoints, model files, application settings, and policy constraints.
+\item \textbf{Credentials and keys:} credentials used to access a supported event source, database, or external service.
+\item \textbf{Software and dependencies:} application code, parsing logic, detection models, libraries, update packages, and deployment configuration.
+\end{itemize}
+The primary objectives are confidentiality of sensitive telemetry and credentials, integrity and provenance of evidence and decisions, availability of monitoring and review functions, and prevention of unauthorized or unsafe changes to the monitored network.
+
+\subsubsection{Threat Actors and Trust Boundaries}
+
+The initial threat model considers an external attacker communicating with exposed IoT devices or network services, a compromised internal device attempting lateral movement, a user with excessive or misused privileges, an attacker able to submit malformed or misleading event content, and failure or compromise of an external dependency such as an LLM service. These are threat categories for design analysis; the project does not claim that any such compromise has occurred.
+
+The architecture contains several trust boundaries:
+\begin{enumerate}
+\item \textbf{Monitored network to SentinelBox ingestion:} incoming records are untrusted input. The receiver must validate source, format, size, and permitted fields before processing.
+\item \textbf{Ingestion to internal processing:} normalized events must retain source and timestamp context; parser errors and incomplete records must remain distinguishable from valid observations.
+\item \textbf{Processing to persistent storage:} write operations should be restricted to authorized application components, and stored records should preserve evidence needed for audit and investigation.
+\item \textbf{SentinelBox to external LLM:} only minimized, policy-approved context may cross this boundary. External output is untrusted and must be validated locally.
+\item \textbf{SentinelBox to administrator:} recommendations are presented with evidence and limitations. The administrator remains responsible for any operational action.
+\item \textbf{Telemetry source to firewall management plane:} read-only log access must remain separate from credentials or interfaces capable of changing firewall configuration.
+\end{enumerate}
+
+\subsubsection{Threats and Proposed Mitigations}
+
+Table~\ref{tab:security-threat-control} maps initial threats to proposed controls and planned verification. It is a working threat model and must be updated when the actual environment is known.
+
+\begin{table}[htbp]
+\centering
+\caption{Initial SentinelBox threat model and proposed controls.}
+\label{tab:security-threat-control}
+\small
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{|p{0.19\textwidth}|p{0.25\textwidth}|p{0.27\textwidth}|p{0.17\textwidth}|}
+\hline
+\textbf{Threat} & \textbf{Potential consequence} & \textbf{Proposed control} & \textbf{Verification status}\\
+\hline
+Malformed or oversized event input & Parser failure, resource exhaustion, corrupted records & Schema validation, input-size limits, safe rejection, bounded parsing & PLANNED\\
+\hline
+Spoofed or replayed telemetry & False alerts or misleading incident context & Source metadata, timestamp checks, duplicate handling, provenance fields & PLANNED\\
+\hline
+Unauthorized dashboard or API access & Exposure or modification of incident data and settings & Authentication, role separation, authorization checks, secure session handling & PLANNED\\
+\hline
+Credential leakage & Unauthorized access to an event source or external service & Secret storage outside source code, minimum scopes, redaction, rotation procedure & PLANNED\\
+\hline
+Compromised IoT endpoint or lateral movement & Unauthorized communication across network zones & Segmentation context, event correlation, administrator-reviewed recommendation & PLANNED\\
+\hline
+False-positive detection & Disruption if an alert is treated as an instruction to block & Evidence display, confidence limitations, risk rubric, no autonomous enforcement & PLANNED\\
+\hline
+Prompt injection in event text or LLM output & Misleading recommendation or disclosure of data & Treat event text as untrusted data, minimize prompt context, schema validation, local policy gate & PLANNED\\
+\hline
+External LLM outage or invalid response & Missing or malformed explanation & Timeout, bounded retry, explicit unavailable state, deterministic fallback without LLM & PLANNED\\
+\hline
+Tampering with model or software files & Incorrect inference or compromised appliance behaviour & Controlled updates, version identifiers, integrity checks, restricted write access & PLANNED\\
+\hline
+Loss or corruption of audit records & Inability to reconstruct a decision & Defined retention, backup approach, access restriction, integrity monitoring & PLANNED\\
+\hline
+\end{tabular}
+\end{table}
+
+\subsubsection{Secure Event Ingestion and Normalization}
+
+Every event received by SentinelBox should pass through a defined validation path. The receiver should enforce an allowed content type and maximum record size, parse the record using a source-specific schema, validate required fields and data types, and record parsing failures without treating them as benign activity. Where supported, the normalized record should include a stable source identifier, source event time, local receipt time, event category, relevant device or network identifiers, and a reference to the original record.
+
+Normalization must not silently invent information. Missing fields should remain explicitly missing, and source-specific values should not be mapped to a common field unless their meanings are compatible. If a source does not provide a feature required by a model, the system must not fabricate that feature from unrelated log fields. The final mapping will be documented after representative records from each authorized source have been inspected.
+
+\subsubsection{Storage, Identity, and Administrative Access}
+
+Persistent storage should be protected against unauthorized reading and modification. The implementation should separate application configuration from event records where practical, restrict database access to components that require it, and define retention and deletion rules for stored telemetry. Reports and exports should include only information necessary for their purpose. Sensitive fields should be masked or excluded from routine display and diagnostic output.
+
+Administrative functions should be separated from ordinary incident viewing. The final role model depends on the selected application framework, but the design should distinguish read-only review from configuration changes and integration management. Authentication and authorization must be enforced server-side rather than relying only on hidden interface controls. Secrets should be supplied through protected deployment configuration and must not be committed to the repository. The selected storage, authentication, and deployment mechanisms remain open design decisions until the implementation stack is frozen.
+
+\subsubsection{Fortinet Integration and Separation of Management Authority}
+
+The Fortinet interface is conditional on an authorized and compatible test environment. Before implementation, the team must identify the FortiGate model and FortiOS version, enable only required logging, inspect representative records, and document the permitted export mechanism. The integration should use the least-privileged read-only access available for telemetry collection. Credentials must be protected and must not be reused for administrative management.
+
+The architecture deliberately separates the telemetry path from the management and enforcement path. In the current Grade-I scope, SentinelBox does not send firewall configuration commands, create blocking rules, or quarantine endpoints. A future enforcement capability would require a separate approved requirement, dedicated authorization design, explicit policy constraints, reversible actions, administrator confirmation, and additional safety testing. No such capability is implied by the presence of a Fortinet telemetry connector.
+
+\subsubsection{ML and GenAI Security Controls}
+
+The detection pipeline should preserve model and preprocessing version identifiers with each result so that an incident can be interpreted in the context of the model that generated it. Model evaluation should report class-sensitive metrics and resource measurements, and document the dataset, feature schema, preprocessing, split strategy, and limitations. A model prediction is evidence with measurable uncertainty, not a guarantee that an attack occurred.
+
+The external LLM is treated as an untrusted advisory processor. The application should send only the minimum evidence summary needed for explanation, exclude secrets and unnecessary identifiers, and clearly delimit event content as data rather than instructions. Returned content should be parsed against a fixed schema, checked for references to evidence that actually exists, and rejected or downgraded when it contains unsupported claims or disallowed action categories. The LLM must not choose its own permissions, alter local policy, access credentials, or invoke firewall-management functions. If the service is unavailable or its response fails validation, SentinelBox should retain the incident and provide a deterministic status without inventing an explanation.
+
+\subsubsection{Auditability, Failure Handling, and Planned Verification}
+
+For each incident, the proposed audit record should make it possible to reconstruct the decision path: source event reference, normalization status, detection rule or model version, relevant output, risk factors, explanation status, recommendation, policy-validation result, and administrator decision. Audit records should avoid storing secrets and should be protected against unauthorized modification. The retention period and any backup mechanism must be selected according to the prototype's data policy and available storage.
+
+Planned security verification will use authorized test inputs and a controlled environment. It should include malformed and oversized events, missing fields, duplicate or delayed records, unauthorized access attempts, secret-redaction checks, invalid LLM output, simulated LLM unavailability, and confirmation that no network-enforcement command is issued by the Grade-I prototype. Each test should record its setup, expected result, observed result, and evidence. Until executed and documented, each activity remains \textbf{PLANNED}; the thesis makes no claim that tests have passed.
+
+\begin{table}[htbp]
+\centering
+\caption{Planned security verification matrix for the SentinelBox prototype.}
+\label{tab:security-verification}
+\small
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{|p{0.23\textwidth}|p{0.33\textwidth}|p{0.25\textwidth}|p{0.10\textwidth}|}
+\hline
+\textbf{Area} & \textbf{Test approach} & \textbf{Expected property} & \textbf{Status}\\
+\hline
+Input validation & Submit malformed, oversized, and incomplete records & Reject or quarantine safely; preserve parser status & PLANNED\\
+\hline
+Provenance & Submit duplicate and delayed events with source metadata & Preserve source and receipt context; avoid silent duplication & PLANNED\\
+\hline
+Authorization & Attempt restricted operations using a read-only account & Deny unauthorized configuration changes & PLANNED\\
+\hline
+Secret handling & Inspect repository, logs, and reports using test credentials & No secret values exposed in code or output & PLANNED\\
+\hline
+LLM boundary & Supply adversarial event text and malformed model output & Treat content as untrusted; validate output locally & PLANNED\\
+\hline
+Dependency failure & Simulate unavailable LLM or event source & Report degraded state without fabricated evidence & PLANNED\\
+\hline
+Response safety & Trace all Grade-I response paths in a controlled test & No autonomous blocking, quarantine, or firewall modification & PLANNED\\
+\hline
+Audit trail & Reconstruct a test incident from stored records & Evidence and decision stages are traceable & PLANNED\\
+\hline
+\end{tabular}
+\end{table}
+
+The verification matrix will be updated with actual results only after execution. A failed or partially supported test must be reported with its limitations rather than rewritten as successful. These proposed controls do not constitute a NIST, OWASP, Fortinet, or other standards-compliance claim.
