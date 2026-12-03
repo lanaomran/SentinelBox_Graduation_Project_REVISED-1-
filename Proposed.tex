@@ -246,6 +246,8 @@ This section defines SentinelBox's functional architecture and external interact
 
 The design preserves source evidence and context, separates rule matches from ML predictions, distinguishes model confidence from incident risk, and keeps explanations/recommendations advisory. Policy validation and administrator authority are separate gates. External actions, if approved in a future scope, require authorized equipment, a supported interface, and recorded outcomes; approval alone does not establish successful execution.
 
+\input{security/03_proposed_security_design}
+
 \subsection{System Boundary and External Actors}\label{subsec:design-boundary-actors}
 
 The \emph{SentinelBox System} contains UC-01--UC-10. Its four specified external actors are shown in Table~\ref{tab:design-actors}; detectors, risk logic, and storage are internal responsibilities, not extra actors.
