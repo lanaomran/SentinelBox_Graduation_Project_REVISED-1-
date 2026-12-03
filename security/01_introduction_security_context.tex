@@ -1,0 +1,42 @@
+\section{Security Context and Design Rationale}
+\label{sec:security-context}
+
+Security is a central engineering concern for SentinelBox because the proposed appliance observes activity from IoT-connected environments and converts selected observations into information that may influence an administrator's operational decisions. The system therefore has to protect not only the monitored network, but also the integrity, confidentiality, and availability of its own data, processing components, interfaces, and recommendations. A monitoring appliance that produces inaccurate alerts, exposes sensitive telemetry, or permits unauthorized access to its management functions could create additional risk rather than reduce it.
+
+\subsection{Security Objectives}
+
+The security discussion uses the confidentiality, integrity, and availability (CIA) principles as a basic organizing model. Confidentiality concerns limiting access to event records, device identifiers, configuration details, credentials, and other potentially sensitive information. Integrity concerns preserving the correctness and provenance of collected events, model outputs, risk assessments, recommendations, configurations, and audit records. Availability concerns keeping essential monitoring and administrator-review functions usable while handling faults, resource exhaustion, malformed inputs, or loss of an external dependency. These objectives are complementary: for example, aggressive filtering may protect availability but could also discard evidence required for accurate investigation.
+
+For SentinelBox, these principles are translated into the following design objectives:
+\begin{itemize}
+  \item \textbf{Trusted event handling:} identify the source and receipt time of each supported event, validate its structure, and preserve the original record or a defensible reference where retention is permitted.
+  \item \textbf{Least-privilege access:} separate ordinary viewing, administrative configuration, and any future integration credentials; do not embed secrets in source code or logs.
+  \item \textbf{Controlled data exposure:} minimize the fields sent to external services and avoid transmitting credentials, unnecessary personal information, or complete raw logs when a smaller evidence summary is sufficient.
+  \item \textbf{Safe decision support:} treat detection and risk outputs as evidence for review, not as authority to execute a disruptive network action.
+  \item \textbf{Auditability:} record the evidence, rules, model/version identifiers, risk factors, recommendation, validation outcome, and administrator decision needed to reconstruct a decision.
+  \item \textbf{Resilience:} define safe behaviour when an event source, database, model, external LLM service, or network connection is unavailable.
+\end{itemize}
+
+These are design objectives, not claims that the controls have already been implemented or independently verified. The security verification activities are identified as planned work in Chapter~3.
+
+\subsection{IoT and SME Attack Surface}
+
+An SME IoT environment can contain devices with different operating systems, firmware lifecycles, protocols, ownership models, and levels of vendor support. Typical assets may include cameras, access-control devices, environmental sensors, network appliances, workstations, and business servers. Their exposure differs: some devices provide web or remote-management interfaces, some communicate with cloud services, and others exchange data only with local controllers. An inventory and an understanding of expected communication are therefore prerequisites for meaningful monitoring.
+
+Relevant threat categories include unauthorized access through weak or reused credentials; exploitation of unpatched firmware or exposed services; lateral movement from a compromised endpoint; command-and-control communication; denial-of-service or resource exhaustion; spoofed or malformed telemetry; and misuse of legitimate administrative access. These categories are useful for threat analysis, but they do not imply that every device or attack technique is present in the intended test environment. The actual threat model must be narrowed using the selected topology, device inventory, data sources, and authorized test scenarios.
+
+SMEs may also face operational constraints that affect security choices. A network outage can interrupt business processes, and a false-positive containment recommendation can be harmful even if it is technically easy to generate. Monitoring must therefore consider device criticality, service dependencies, confidence in the evidence, and the reversibility of a proposed response. Security controls should be proportionate to the environment rather than copied uncritically from large-enterprise deployments.
+
+\subsection{Security Monitoring and the Fortinet Boundary}
+
+SentinelBox is designed to consume supported security and network events, potentially including records made available by a compatible Fortinet FortiGate environment. FortiGate is treated as a possible telemetry source, not as an assumed packet-capture sensor or as proof that a particular API, log field, or firmware feature is available. The exact appliance model, FortiOS version, logging configuration, export mechanism, and authorized access method must be inspected before the integration can be specified.
+
+A firewall traffic log and a packet capture are different evidence types. A traffic log typically summarizes a session or policy decision, while packet capture contains packet-level data subject to capture configuration and access. Consequently, the project must not assume that every feature used in a public ML dataset—such as packet payload, precise flow timing, or all transport-layer statistics—can be reconstructed from ordinary firewall logs. The ingestion schema and detection features must be based on records actually obtained from an authorized source.
+
+The architecture also separates telemetry collection from firewall management. Read-only event access, where available, is a different privilege from the ability to modify firewall policy or block a device. The Grade-I scope is advisory: SentinelBox may present evidence and a recommendation for an administrator, but it does not autonomously change firewall configuration, quarantine hosts, or block traffic. This separation reduces the risk that a detection error or compromised application component can directly disrupt the monitored network.
+
+\subsection{Security as a Lifecycle Property}
+
+Security cannot be provided by the detection model alone. It depends on the full lifecycle: source configuration, event transport, parsing, storage, model loading, application interfaces, external-service use, maintenance, and eventual retirement. The proposed design therefore considers input validation, authentication and authorization, secrets handling, dependency maintenance, update integrity, data retention, error handling, and audit records as cross-cutting concerns. The controls must be selected in relation to the actual implementation stack and threat model; this chapter does not claim compliance with a standard or certification.
+
+The project will use recognized guidance as design references, including NIST publications on intrusion detection, operational technology security, firewall policy, and log management. These publications provide structured guidance, but referencing them does not establish that SentinelBox conforms to every recommendation. The proposed system and its planned checks are described in Chapter~3.

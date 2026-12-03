@@ -1,0 +1,46 @@
+\subsection{Cybersecurity Architecture and Defensive Monitoring}
+\label{subsec:security-literature-review}
+
+Security literature relevant to SentinelBox extends beyond classifying malicious network activity. A defensive monitoring architecture must collect reliable evidence, distinguish expected from suspicious behaviour, communicate uncertainty, and support a response process that does not create unacceptable operational consequences. NIST guidance on intrusion detection and prevention systems describes monitoring approaches and deployment considerations, while its operational technology guidance emphasizes availability, safety, and reliability requirements in environments connected to physical processes \cite{sboxNIST80094,sboxNIST80082r3}. These concerns are relevant to IoT-connected SMEs even though the project does not claim to be an industrial control system.
+
+\subsubsection{Defense in Depth and Network Segmentation}
+
+Defense in depth uses multiple complementary safeguards rather than relying on a single detection component. Examples include asset inventory, secure device configuration, firmware maintenance, network segmentation, firewall policy, endpoint protection where supported, centralized logging, and incident-response procedures. Each layer addresses different risks: segmentation can limit unnecessary communication paths, while monitoring can provide evidence of suspicious activity that crosses or attempts to cross those boundaries.
+
+Network segmentation is particularly relevant to IoT environments because devices often have different trust levels and communication requirements. A camera, guest device, business workstation, and administrative interface should not automatically share unrestricted connectivity. Firewall rules should be based on documented business requirements, use least privilege, and be reviewed when devices or services change. NIST firewall guidance provides a reference for firewall policy design and management \cite{sboxNIST80041r1}. For SentinelBox, segmentation and firewall policy are contextual controls around the proposed appliance; the project does not claim to configure or enforce a production segmentation policy.
+
+\subsubsection{IDS, IPS, and the Difference Between Detection and Enforcement}
+
+An intrusion detection system (IDS) analyzes observations and raises alerts, whereas an intrusion prevention system (IPS) may take or enforce actions intended to stop detected activity. This distinction matters because detection quality and action suitability are separate properties. A detector may identify a suspicious pattern but lack enough context to determine whether a device can safely be isolated. An overly broad prevention rule may interrupt legitimate operations.
+
+SentinelBox is scoped as a monitoring and decision-support prototype. It can organize detections, calculate a documented risk category, and present an evidence-linked recommendation, but the recommendation is not an executed network action. IDPS deployment guidance is therefore used to inform monitoring, alert handling, and operational trade-offs, not to justify autonomous enforcement in the current scope \cite{sboxNIST80094}.
+
+\subsubsection{Logging, Event Provenance, and Data Quality}
+
+Security monitoring depends on the quality and context of records being analyzed. NIST log-management guidance treats logging as an operational process involving generation, transmission, storage, analysis, and retention—not simply writing messages to a file \cite{sboxNIST80092}. For a multi-source appliance, each normalized event should retain a source identifier, event timestamp where available, receipt timestamp, parsing status, and relevant source metadata. Where feasible, the normalized record should preserve a reference to the original record so that a field can be traced back to its evidence.
+
+Event quality limitations must be explicit. Clocks may be inconsistent, records may be duplicated or delayed, fields may be missing, and different vendors may use different meanings for similarly named fields. The parser should distinguish an absent value from a zero value and should reject or quarantine malformed records rather than silently converting them into plausible observations. Data-quality checks should be reported separately from detection outcomes so that a parsing failure is not mistaken for benign activity.
+
+\subsubsection{Fortinet Telemetry as a Conditional Source}
+
+A FortiGate appliance may provide useful security telemetry, but the exact records depend on the product, firmware version, enabled logging, configured policies, licensed features, and export path. The existence of a Fortinet device does not guarantee that all traffic, UTM, VPN, system, or administrative events are available to an external consumer. The system design must begin with inspection of authorized sample records and documentation for the selected environment.
+
+The distinction between summarized firewall logs and packet capture is important for model selection. A public dataset may contain features derived from packet-level or bidirectional-flow analysis that are not present in the FortiGate records available to SentinelBox. A model trained on one feature schema cannot be assumed to operate correctly on another. Feature mapping, missing-value behaviour, event aggregation, and any retraining or calibration requirement must be documented and evaluated using the actual input source. Until this inspection occurs, Fortinet integration remains conditional and the final schema remains open.
+
+\subsubsection{Identity, Access Control, and Secure Administration}
+
+Security monitoring appliances can expose sensitive configuration and event information. Access control should distinguish the ability to view incidents from the ability to modify configuration or manage integrations. Least privilege, unique accounts where supported, strong authentication, protected credentials, and auditable administrative operations are common design principles. Integration credentials should be scoped to the minimum required access and stored outside source code. Secrets should not appear in debug output, exported reports, or LLM prompts.
+
+These principles also apply to development and deployment. Dependencies should be inventoried and updated through a controlled process; configuration changes should be reviewable; and updates should be obtained from trusted sources. NIST's Secure Software Development Framework provides a lifecycle-oriented reference for reducing software vulnerability risk, although SentinelBox does not claim SSDF conformance \cite{sboxNISTSSDFv11}.
+
+\subsubsection{Security Risks in ML- and GenAI-Assisted Monitoring}
+
+Machine-learning detection introduces risks beyond ordinary classification error. Training data may be unrepresentative, labels may be noisy, class imbalance may hide low-frequency attacks, and changes in network behaviour may cause model drift. An attacker may also attempt to evade a detector by altering observable behaviour. Evaluation should therefore report more than accuracy: precision, recall, F1-score, false-positive rate, confusion matrix, inference latency, and resource consumption provide a more informative view under the selected test conditions.
+
+Generative AI introduces a separate trust boundary. An external LLM may produce unsupported explanations, misinterpret evidence, follow malicious instructions embedded in event text, disclose sensitive information if excessive context is supplied, or return malformed output. OWASP's LLM application security guidance identifies risks that should be considered when integrating language models into applications \cite{sboxOWASPLLMTop10}. For SentinelBox, the LLM is advisory: it must not become the source of truth for event facts, override local policy, authorize a response, or execute a firewall operation.
+
+A safer workflow constrains LLM input to a minimized evidence summary, labels untrusted event content as data, requests a structured response, validates the response locally, and checks factual claims against stored evidence. Unsupported statements should be rejected or marked uncertain. A deterministic policy layer should enforce permitted recommendation categories, and administrator approval should remain separate. These controls reduce reliance on generated text but do not eliminate model error; their effectiveness must be tested.
+
+\subsubsection{Synthesis and Relevance to SentinelBox}
+
+The reviewed guidance supports a layered design in which event provenance, data quality, least-privilege access, firewall policy, secure software maintenance, and human-controlled response are considered alongside intrusion detection. It reinforces that an alert is not equivalent to a validated response decision. SentinelBox's intended research focus is the controlled connection between heterogeneous detection and risk evidence and a constrained, traceable recommendation process. The project will evaluate this workflow under its defined test conditions rather than claim that cited guidance or prior systems prove its effectiveness.
