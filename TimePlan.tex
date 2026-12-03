@@ -1,0 +1,249 @@
+\chapter{Time Plan}
+\label{chap:time-plan}
+
+This chapter presents the documented progress, student responsibilities, and a proposed
+fourteen-week plan for \textit{Graduation Project I} (Grad I). Particular attention is
+given to the upcoming design phase: requirements alignment, architecture and interface
+definition, hardware selection, safety controls, and design verification planning.
+Implementation, deployment, and experimental performance evaluation are identified
+separately as prospective \textit{Graduation Project II} (Grad II) activities.
+
+The week numbers are \emph{relative planning windows}, not confirmed calendar dates.
+Deadlines stated as the end of a week are proposed internal targets; their corresponding
+calendar dates and any official university submission deadlines must be confirmed with
+the academic schedule and supervisor. Reported progress is evidence-bounded and does
+not establish implemented or validated system behaviour.
+
+\section{Project Progress and Remaining Actions}
+
+Table~\ref{tab:project-progress} distinguishes documented analysis/design drafts from
+unresolved design decisions and future implementation tasks. ``DONE'' means the
+specified documentary activity was completed, not that the resulting system has been
+implemented or validated.
+
+\begingroup
+\small
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.18}
+\begin{longtable}{|p{0.20\textwidth}|p{0.14\textwidth}|p{0.13\textwidth}|p{0.21\textwidth}|p{0.22\textwidth}|}
+\caption{Documented project progress and remaining actions.}
+\label{tab:project-progress}\\
+\hline
+\textbf{Activity} & \textbf{Owner(s)} & \textbf{Status} & \textbf{Available evidence} & \textbf{Next action}\\
+\hline
+\endfirsthead
+\multicolumn{5}{c}{\tablename\ \thetable\ -- continued from previous page}\\
+\hline
+\textbf{Activity} & \textbf{Owner(s)} & \textbf{Status} & \textbf{Available evidence} & \textbf{Next action}\\
+\hline
+\endhead
+\hline
+\endfoot
+\hline
+\endlastfoot
+Literature review and research-gap analysis & Both & DONE (draft) & Chapter 2; nine-paper matrix and gap synthesis & Verify outstanding citations; retain provisional gap\\
+\hline
+Requirements elicitation and analysis & Both & DONE (draft) & Chapter 3 analysis and requirement sources & Resolve open assumptions and verify traceability\\
+\hline
+SRS consolidation and NFR alignment & Both & Done & Draft FR-001--FR-013; canonical NFR-001--NFR-005; supplementary NFR proposals & Reconcile identifiers, priority, safety constraints, and measurable verification\\
+\hline
+Initial high-level system design & Both & DRAFT & Chapter 3 logical architecture and block diagram & Review interfaces, data flow, diagram readability, and design traceability\\
+\hline
+Hardware and integration decisions & Both; Lana leads network aspects & OPEN & Raspberry Pi/mini-PC direction; conditional Fortinet interface & Select/evaluate target option and document authorized interface assumptions\\
+\hline
+Detection, risk, and GenAI workflow design & Shehabeldeen leads; Lana supports & PLANNED & Proposed rule/ML, risk, explanation, and recommendation functions & Specify event schema, detection interface, risk logic, and advisory safeguards\\
+\hline
+Design verification and review & Both & PLANNED & Proposed FR/NFR verification methods and safety boundary & Prepare design review, test-case traceability, and unresolved-issues list\\
+\hline
+Grad II implementation and evaluation & Lana: network; Shehabeldeen: ML/GenAI; both: integration & FUTURE & Planned activities only & Execute after design decisions and authorized test resources are confirmed\\
+\end{longtable}
+\endgroup
+
+\section{Responsibility and Contribution Record}
+
+The project team comprises Lana Ezzat Omran (\textbf{Lana}) and Shehabeldeen Yousef Hassan
+(\textbf{Shehabeldeen}). Table~\ref{tab:responsibility-record} records intended ownership;
+joint work remains shared. Planned assignments are not claims of completed individual contribution.
+
+\begingroup
+\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.16}
+\begin{longtable}{|p{0.28\textwidth}|p{0.19\textwidth}|p{0.35\textwidth}|p{0.10\textwidth}|}
+\caption{Student responsibilities and evidence/deliverables.}
+\label{tab:responsibility-record}\\
+\hline
+\textbf{Activity} & \textbf{Owner(s)} & \textbf{Deliverable / evidence} & \textbf{Status}\\
+\hline
+\endfirsthead
+\hline
+\textbf{Activity} & \textbf{Owner(s)} & \textbf{Deliverable / evidence} & \textbf{Status}\\
+\hline
+\endhead
+\hline
+\endfoot
+\hline
+\endlastfoot
+Literature synthesis and problem definition & Both & Literature matrix; Chapter 1--2 drafts & Draft done\\
+\hline
+Requirements and SRS reconciliation & Both & Consolidated FR/NFR traceability and open-issue record & Open\\
+\hline
+Architecture, hardware, and interface review & Both & Reviewed diagrams; hardware/interface decision record & Planned\\
+\hline
+Network/Fortinet integration \emph{design} & Lana & Source interfaces, security boundaries, authorized-lab assumptions & Planned\\
+\hline
+Dataset and detection \emph{design} & Shehabeldeen (lead), Lana (support) & Baseline plan, labels/features, preprocessing and metrics & Planned\\
+\hline
+GenAI, risk, and recommendation \emph{design} & Shehabeldeen (lead), Lana (review) & Evidence/policy checks, advisory outputs, approval-gating design & Planned\\
+\hline
+Dashboard, audit, appeal/reporting design & Both & Administrator workflows, evidence fields, interface model & Planned\\
+\hline
+Design review and Grad I thesis submission & Both & Design review record; revised thesis and presentation & Planned\\
+\end{longtable}
+\endgroup
+
+\section{Proposed Project Schedule}
+\label{sec:gradI-schedule}
+
+The Grad I schedule in Table~\ref{TableGantt} prioritizes \emph{design artefacts}
+rather than claiming completed implementation. Dependencies are represented by work-package
+identifiers (WP01--WP13); overlapping intervals allow drafting or review of a downstream
+activity when the necessary preliminary input is available. Final milestone acceptance
+is subject to supervisor review. The dates remain relative until an approved academic
+calendar mapping is available.
+
+\paragraph{Upcoming design phase.}
+During the principal design window (proposed Weeks~6--13), the team will review the
+high-level system block diagram, finalize candidate edge hardware and interface criteria,
+specify supported log/event inputs, and define the rule/ML detection, incident-risk,
+GenAI advisory, and administrator approval workflows. The output is a traceable design
+package with open decisions and planned test cases, \emph{not} a verified production
+appliance. Fortinet connectivity requires an authorized compatible environment;
+no autonomous blocking, quarantine, or unapproved live firewall changes are in scope.
+
+\begin{landscape}
+\begin{table}[p]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{2.4pt}
+\renewcommand{\arraystretch}{1.05}
+\begin{tabular}{|p{1.25cm}|p{5.5cm}|p{2.1cm}|p{2.0cm}|p{1.0cm}|*{14}{>{\centering\arraybackslash}p{0.49cm}|}}
+
+\hline
+\multicolumn{5}{|c|}{\textbf{Work package, responsibility and planned deadline}} & \multicolumn{14}{c|}{\textbf{Week in semester}}\\
+\hline
+\textbf{ID} & \textbf{Activity} & \textbf{Owner} & \textbf{Depends on} & \textbf{Due} &\textbf{1} & \textbf{2} & \textbf{3} & \textbf{4} & \textbf{5} & \textbf{6} & \textbf{7} & \textbf{8} & \textbf{9} & \textbf{10} & \textbf{11} & \textbf{12} & \textbf{13} & \textbf{14}\\
+\hline
+
+WP01 & Literature search and evidence review & Both & -- & W3 & \cellcolor{blue!20}\rule{0pt}{1.5ex} & \cellcolor{blue!20}\rule{0pt}{1.5ex} & \cellcolor{blue!20}\rule{0pt}{1.5ex} &  &  &  &  &  &  &  &  &  &  &  \\
+\hline
+WP02 & Research gap and problem definition & Both & WP01* & W4 &  & \cellcolor{blue!20}\rule{0pt}{1.5ex} & \cellcolor{blue!20}\rule{0pt}{1.5ex} & \cellcolor{blue!20}\rule{0pt}{1.5ex} &  &  &  &  &  &  &  &  &  &  \\
+\hline
+WP03 & Requirements elicitation and analysis & Both & WP02* & W5 &  &  & \cellcolor{orange!30}\rule{0pt}{1.5ex} & \cellcolor{orange!30}\rule{0pt}{1.5ex} & \cellcolor{orange!30}\rule{0pt}{1.5ex} &  &  &  &  &  &  &  &  &  \\
+\hline
+WP04 & SRS/NFR reconciliation and traceability & Both & WP03 & W6 &  &  &  &  & \cellcolor{orange!30}\rule{0pt}{1.5ex} & \cellcolor{orange!30}\rule{0pt}{1.5ex} &  &  &  &  &  &  &  &  \\
+\hline
+WP05 & High-level architecture and block-diagram review & Both & WP04* & W8 &  &  &  &  &  & \cellcolor{gray!30}\rule{0pt}{1.5ex} & \cellcolor{gray!30}\rule{0pt}{1.5ex} & \cellcolor{gray!30}\rule{0pt}{1.5ex} &  &  &  &  &  &  \\
+\hline
+WP06 & Target hardware and interface selection criteria & Both & WP05* & W9 &  &  &  &  &  &  & \cellcolor{gray!30}\rule{0pt}{1.5ex} & \cellcolor{gray!30}\rule{0pt}{1.5ex} & \cellcolor{gray!30}\rule{0pt}{1.5ex} &  &  &  &  &  \\
+\hline
+WP07 & Network/Fortinet integration design (conditional) & Lana & WP05* & W10 &  &  &  &  &  &  &  & \cellcolor{gray!30}\rule{0pt}{1.5ex} & \cellcolor{gray!30}\rule{0pt}{1.5ex} & \cellcolor{gray!30}\rule{0pt}{1.5ex} &  &  &  &  \\
+\hline
+WP08 & Dataset, rule/ML, and event-schema design & Shehabeldeen + Lana & WP04, WP05* & W10 &  &  &  &  &  &  &  & \cellcolor{green!25}\rule{0pt}{1.5ex} & \cellcolor{green!25}\rule{0pt}{1.5ex} & \cellcolor{green!25}\rule{0pt}{1.5ex} &  &  &  &  \\
+\hline
+WP09 & Risk, GenAI advisory, and policy-check design & Shehabeldeen & WP05, WP08* & W11 &  &  &  &  &  &  &  &  & \cellcolor{purple!22}\rule{0pt}{1.5ex} & \cellcolor{purple!22}\rule{0pt}{1.5ex} & \cellcolor{purple!22}\rule{0pt}{1.5ex} &  &  &  \\
+\hline
+WP10 & Admin UI, audit, appeals, reporting design & Both & WP05, WP09* & W11 &  &  &  &  &  &  &  &  &  & \cellcolor{gray!30}\rule{0pt}{1.5ex} & \cellcolor{gray!30}\rule{0pt}{1.5ex} &  &  &  \\
+\hline
+WP11 & Verification and design-test plan & Both & WP06--WP10* & W12 &  &  &  &  &  &  &  &  &  &  & \cellcolor{orange!30}\rule{0pt}{1.5ex} & \cellcolor{orange!30}\rule{0pt}{1.5ex} &  &  \\
+\hline
+WP12 & Integrated design review and revisions & Both & WP05--WP11 & W13 &  &  &  &  &  &  &  &  &  &  &  & \cellcolor{orange!30}\rule{0pt}{1.5ex} & \cellcolor{orange!30}\rule{0pt}{1.5ex} &  \\
+\hline
+WP13 & Thesis, figures, and Grad I submission pack & Both & WP01--WP12* & W14 &  &  &  &  & \cellcolor{blue!20}\rule{0pt}{1.5ex} & \cellcolor{blue!20}\rule{0pt}{1.5ex} & \cellcolor{blue!20}\rule{0pt}{1.5ex} & \cellcolor{blue!20}\rule{0pt}{1.5ex} & \cellcolor{blue!20}\rule{0pt}{1.5ex} & \cellcolor{blue!20}\rule{0pt}{1.5ex} & \cellcolor{blue!20}\rule{0pt}{1.5ex} & \cellcolor{blue!20}\rule{0pt}{1.5ex} & \cellcolor{blue!20}\rule{0pt}{1.5ex} & \cellcolor{blue!20}\rule{0pt}{1.5ex} \\
+\hline
+
+\end{tabular}
+\caption{Proposed Grad I Gantt chart (fourteen relative weeks).}
+\label{TableGantt}
+\end{table}
+\end{landscape}
+
+\noindent\textit{Legend:} \textcolor{blue!70!black}{Blue}: research/documentation;
+\textcolor{orange!75!black}{Orange}: requirements/review;
+\textcolor{gray!70!black}{Gray}: architecture/security design;
+\textcolor{green!50!black}{Green}: detection/data design;
+\textcolor{purple!70!black}{Purple}: risk/GenAI design.
+An asterisk (*) marks an overlapping dependency: initial outputs can be used before
+all upstream work has finished. Each duration is the number of shaded weeks,
+inclusive; ``Due'' denotes the \emph{proposed end of that week}, not a verified
+calendar deadline.
+
+\subsection{Milestones, Deadlines, and Dependencies}
+\label{subsec:gradI-milestones}
+
+Table~\ref{tab:timeplan-milestones} turns the schedule into explicit reviewable outputs.
+These are proposed \emph{internal} milestones; no official calendar dates or approvals
+are asserted. Any unresolved dependency is recorded as an open issue rather than
+silently treated as completed.
+
+\begingroup
+\small
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{|p{0.075\textwidth}|p{0.27\textwidth}|p{0.14\textwidth}|p{0.12\textwidth}|p{0.30\textwidth}|}
+\caption{Grad I milestones with proposed week-end deadlines and dependencies.}
+\label{tab:timeplan-milestones}\\
+\hline
+\textbf{ID} & \textbf{Milestone and deliverable} & \textbf{Target} & \textbf{Dependency} & \textbf{Review / acceptance evidence}\\
+\hline
+\endfirsthead
+\hline
+\textbf{ID} & \textbf{Milestone and deliverable} & \textbf{Target} & \textbf{Dependency} & \textbf{Review / acceptance evidence}\\
+\hline
+\endhead
+\hline
+\endfoot
+\hline
+\endlastfoot
+M1 & Literature synthesis and provisional gap & End W4 & WP01--WP02 & Evidence matrix and documented gap rationale; outstanding bibliographic checks listed\\
+\hline
+M2 & Requirements baseline ready for review & End W6 & WP03--WP04 & FR/NFR reconciliation log, traceability and open requirements; supervisor confirmation pending\\
+\hline
+M3 & Preliminary architecture and design decisions & End W9 & WP05--WP06 & Legible labelled block diagram, hardware/interface decision record, unresolved external dependencies\\
+\hline
+M4 & Integrated design and verification-plan review & End W13 & WP07--WP12 & Reviewed detection/risk/GenAI/approval flows, safety checks, test plan, and open-issue record\\
+\hline
+M5 & Grad I thesis and presentation submission package & End W14 & M1--M4, WP13 & Updated chapters, references, figures, responsibility record and required submission files\\
+\end{longtable}
+\endgroup
+
+\subsection{Task Dependencies and Grad II Handover}
+\label{subsec:gradI-handover}
+
+The critical design chain is: preliminary literature/gap evidence
+$\rightarrow$ requirements and SRS reconciliation $\rightarrow$ architecture review
+$\rightarrow$ hardware/interface and component designs $\rightarrow$ integrated
+verification plan $\rightarrow$ design review and submission. A later task may begin
+on draft inputs, but its review milestone requires the corresponding upstream
+outputs to be documented. Failure to confirm the target platform, Fortinet access,
+ML/data configuration, risk logic, or GenAI data policy must be listed explicitly
+at Grad I handover.
+
+Training ML models, integrating executable services, configuring a Fortinet test
+network, implementing the full dashboard, and measuring deployment performance
+are \textbf{planned Grad II activities}, not evidence of Grad I completion.
+Their execution depends on the revised design, available resources, authorized
+test environment and approved verification procedure. Lana is the proposed lead
+for network/Fortinet work, Shehabeldeen for ML/GenAI components, and both students
+for system integration, verification and reporting. This allocation must be
+updated to reflect actual contributions and supervisor decisions.
+
+\section{Summary}
+
+The proposed Grad I plan identifies phases, responsibilities, durations,
+relative deadlines, dependencies and five review milestones, with emphasis on
+the design work required before implementation. Progress statements remain
+separate from plans, and the schedule does not assume an approved hardware
+platform, completed Fortinet integration, validated risk thresholds, or tested
+performance. Calendar deadlines and milestone acceptance remain subject to
+the official academic schedule, project evidence and supervisor review.

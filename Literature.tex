@@ -1,0 +1,585 @@
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\providecommand{\real}[1]{#1}
+
+\chapter{Literature Review}\label{literature-review}
+
+This chapter reviews research relevant to SentinelBox, an AI-assisted security appliance for monitoring IoT networks in small and medium-sized enterprises (SMEs). It traces the move from an initial keyword search to a structured search, a nine-paper evidence matrix, and the comparison of three candidate gaps. It separates established capabilities from the remaining question: how safely and appropriately detection and risk outputs can guide bounded security actions.
+
+\section{Search Strategy and Scope}\label{search-strategy-and-scope}
+
+\subsection{Initial keyword search}\label{initial-keyword-search}
+
+The team extracted keywords from the SentinelBox proposal with ChatGPT assistance, searched Google Scholar, focused on publications from 2021--2026, and screened titles and abstracts for relevance. Each researcher selected three papers, producing an initial set of six. This exploration was useful but not systematic enough to demonstrate broad coverage or adequately challenge close prior work.
+
+Four artefacts supported this stage. The initial \path{literature-matrix.xlsx} recorded six papers and their bibliographic details, methods, datasets, metrics, results, limitations, and relevance to GP-031. The \texttt{data-safety-map} compared data sources and their validation limits; \texttt{problem-baseline-map.md} defined project boundaries and baselines; and \texttt{joint-synthesis.md} combined the researchers' evidence to identify the Grade-I priority. These artefacts are distinct from the later nine-paper matrix.
+
+The data-safety map identifies two public benchmarks and a reproducible lab strategy. \textbf{CICIoT2023} contains labelled traffic from 33 IoT devices across seven attack categories, supporting binary/multiclass detection and attack-family analysis. \textbf{Bot-IoT} provides simulated smart-home/IoT traffic for benchmark and cross-dataset checks. A \textbf{controlled lab testbed}---an isolated IoT/network segment with a firewall or equivalent control---can reproduce benign and anomalous scenarios, including unauthorized devices, port scans, and unusual traffic volumes. Public datasets support detection evaluation; the testbed is needed to examine recommendations and approval. None proves production-SME safety or validates live Fortinet enforcement.
+
+
+\begin{longtable}{|p{0.19\textwidth}|p{0.38\textwidth}|p{0.31\textwidth}|}
+\caption{Context and evidence sources identified for SentinelBox evaluation. Source: project data-safety map and Chapter 2 search records.}
+\label{tab:context-evidence-sources}\\
+\hline
+\textbf{Source / context} & \textbf{What it can support} & \textbf{What it cannot establish alone}\\
+\hline
+\endfirsthead
+\multicolumn{3}{c}{\tablename\ \thetable\ -- continued from previous page}\\
+\hline
+\textbf{Source / context} & \textbf{What it can support} & \textbf{What it cannot establish alone}\\
+\hline
+\endhead
+CICIoT2023 & Labelled IoT traffic for binary/multiclass detection and attack-family analysis. & Production-SME performance or live Fortinet enforcement safety.\\
+\hline
+Bot-IoT & Simulated IoT traffic for benchmark evaluation and cross-dataset checks. & Real-world operational consequences of security actions.\\
+\hline
+Controlled lab testbed & Repeatable benign/anomalous scenarios and tests of recommendations and approval gating. & Generalization to all SME networks or production safety.\\
+\hline
+Project search account and nine-paper matrix & Documented query-family counts, retained-paper allocation, and available evidence summaries. & A complete timestamped search log, exhaustive database coverage, or verification of every paper's results.\\
+\hline
+\end{longtable}
+
+Table~\ref{tab:context-evidence-sources} summarizes the available data and provenance sources and separates what each can support from what remains unvalidated. The baseline map defines four approaches: manual analyst review, rule-only, ML-only, and combined rule-plus-ML detection. Fair comparison requires the same event stream, held-out data, preprocessing, and metrics. For imbalanced data, precision, recall, F1-score, FPR, and PR-AUC are more informative than accuracy alone. Risk scoring can currently be checked for internal consistency (whether the same evidence and context yield the same category); no domain-expert or SME-administrator ground truth is available to validate absolute risk scores.
+
+Supervisor feedback requested executable criteria, a plan for checking risk-score validity, fair baseline comparisons, and a team ownership self-check. The available artefacts support consistency checks and fair comparisons but do not fully document the ownership audit. The later synthesis specifies freezing baseline methods before held-out testing and applying consistent splits, preprocessing, and metrics where applicable.
+
+The Grade-I boundary is an \textbf{observe \(\rightarrow\) detect \(\rightarrow\) score \(\rightarrow\) explain/recommend} workflow for a human administrator. Collection and normalization, suspicious-behaviour detection, risk prioritization, and evidence-grounded recommendations are in scope. Autonomous blocking/quarantine, live firewall changes, production deployment, and using generative-AI output as a security control are excluded. Any enforcement-capable action requires explicit administrator approval.
+
+\subsection{Why the search strategy changed}\label{why-the-search-strategy-changed}
+
+After reviewing the initial artefacts, the team recognized that the search was not broad or systematic enough to challenge prior work. Supervisor feedback led to a project-specific strategy covering SentinelBox's main technical stages. Rather than confirm a predetermined gap, the revised process used structured query families, a nine-paper evidence matrix, and explicit screening guidance to identify remaining limitations.
+
+The search pack maps \textbf{25 domains: 20 core and five adjacent}. Core areas include IoT/network monitoring, telemetry, rule- and ML-based detection, risk prioritization, explainability, recommendations, human decision support, constrained response, policy enforcement, auditability, and edge deployment. Adjacent areas include zero trust, network access control, SOAR, cyber-physical systems, and governance; these provide context rather than automatic implementation requirements. The framework distinguishes monitoring from detection; confidence, severity, risk, and priority; evidence, explanation, and recommendation; and automation from autonomous enforcement.
+
+Six domains were selected from the 25-domain framework and split between the two researchers. For each, the query pack documents four formulations: \textbf{A. Broad Discovery}, \textbf{B. Focused}, \textbf{C. Gap-Signal}, and \textbf{D. Narrow/Precision}. Selection depended on result relevance and volume, not simply on choosing the narrowest query. The pack provides adaptation guidance for IEEE Xplore, Google Scholar, EKB, Semantic Scholar, ACM Digital Library, ScienceDirect, SpringerLink, Scopus, and Web of Science. IEEE Xplore is the documented primary source for the nine-paper corpus; the records do not show that every listed database was searched.
+
+The 2021--2026 date window is documented for the initial Google Scholar search, but not confirmed for every later query. The available account records result counts and selected papers for six domains, but lacks a complete timestamped log, deduplication record, and exclusion decisions. Only documented counts and selections are reported below.
+
+\section{Corpus Construction}\label{corpus-construction}
+
+\subsection{From six papers to the later nine-paper matrix}\label{from-six-papers-to-the-later-nine-paper-matrix}
+
+The initial six-paper matrix was followed by a complementary nine-paper corpus gathered through six targeted query families. The later \path{literature-matrix(8).csv} is a separate artefact covering heterogeneous IoT detection, lightweight edge models, hybrid detection, risk/trust assessment, explainability, and AI-enabled detection/response. It records each paper's evidence role, problem, environment, method, metrics, results, limitations, and relevance to GP-031. Coverage varies; missing information is not treated as proof that a capability is absent.
+
+
+The compact provenance record below separates documented query-family counts from details that cannot be reconstructed. The six-paper exploratory stage used Google Scholar with a 2021--2026 focus. For the later nine-paper working corpus, IEEE Xplore is identified as the primary source, but the archive does not preserve a complete per-query execution log. Accordingly, exact execution dates and database-to-query mapping are marked \texttt{NOT RECORDED}; the documented query variants must not be mistaken for proof that the literal strings were executed unchanged.
+
+\begin{longtable}{|p{0.12\textwidth}|p{0.19\textwidth}|p{0.26\textwidth}|p{0.13\textwidth}|p{0.18\textwidth}|}
+\caption{Search provenance reconstructed from available project records. Source: project search account and nine-paper literature matrix; unrecorded dates and unverified query mappings are explicitly marked.}\label{tab:search-provenance}\\
+\hline
+\textbf{Family} & \textbf{Focus / documented count} & \textbf{Query variant (documented)} & \textbf{Date / database mapping} & \textbf{Retained papers / status}\\
+\hline
+\endfirsthead
+\hline
+\textbf{Family} & \textbf{Focus / documented count} & \textbf{Query variant (documented)} & \textbf{Date / database mapping} & \textbf{Retained papers / status}\\
+\hline
+\endhead
+Q1 & Core IoT security; 17,578 / 974 / 293 / 152 & IoT intrusion detection AND SME/SMB/small business/gateway/edge & NOT RECORDED per query; IEEE Xplore primary source for corpus, exact mapping unverified & Zhang et al.; query execution string unverified\\ \hline
+Q2 & Lightweight/edge; 5,905 / 134 / 30 / 20 & Lightweight intrusion detection AND IoT AND gateway/edge AND CPU/memory/latency & NOT RECORDED per query; exact mapping unverified & Ali et al.; Abualhassan et al.\\ \hline
+Q3 & Hybrid detection; 106 / X / 47 / 148 & Hybrid intrusion detection / hybrid IDS AND IoT AND false-positive/generalization/deployment terms & NOT RECORDED per query; exact mapping unverified & Siswanto et al.; Ndaba et al.\\ \hline
+Q4 & Risk / prioritization; 9 / X / X / X & IoT security/detection AND risk scoring/alert prioritization/threat scoring & NOT RECORDED per query; exact mapping unverified & Anuganti et al.; Bhatt et al.\\ \hline
+Q5 & Explainability; 2,818 / X / X / X & Intrusion/anomaly detection AND explainable / XAI terms & NOT RECORDED per query; exact mapping unverified & Ileana et al.\\ \hline
+Q6 & Response; 46 / X / X / X & IoT security AND incident/security response/recommendation/automated response & NOT RECORDED per query; exact mapping unverified & Pandhare et al.; methods/results not verified in supplied matrix\\ \hline
+\end{longtable}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.9\textwidth]
+    {Figures/documented_counts_by_query_family.png}
+    \caption{Documented counts by query family (Q1--Q6).}
+    \label{fig:documented-counts-by-query-family}
+\end{figure}
+
+
+% Add this to the document preamble if it is not already present:
+
+
+
+\textbf{X} indicates that the second, third, and fourth queries were marked as not performed in the available search account; it does not mean that they returned zero results. Q3's second query is different: it was recorded as returning no results. The team chose Q3's third query even though its fourth query returned more results, which reflects that result volume alone did not determine the selection. Q4 was considered manageable at nine results. The Q1 and Q2 broad queries were recorded as returning too many results, while Q5's broad query also returned a large result set.
+
+The selected papers are complementary in purpose. Q1 contributes evidence about non-IID device data. Q2 contributes two edge-focused detection studies. Q3 covers two hybrid/optimized detection approaches. Q4 provides direct prior work on risk scoring and device trust assessment. Q5 adds an explainable, distributed IDS. Q6 records a conceptually related AI-enabled detection/response paper, but the supplied matrix does not establish its implementation details, dataset, or results. The nine papers should therefore be read as an engineering-oriented corpus rather than nine equally complete demonstrations of all SentinelBox functions.
+
+\subsection{Screening and evidence quality}\label{screening-and-evidence-quality}
+
+The screening guidance prioritizes papers addressing IoT/network monitoring, intrusion/anomaly detection, or a related decision layer; presenting a concrete method; adding distinct evidence; and reporting enough evaluation detail to understand the tests. It deprioritizes generic surveys, papers mentioning AI/IoT without a security-monitoring contribution, studies with little evaluative or methodological value, and near-duplicates. Complete counts of screened, rejected, and deduplicated records are unavailable.
+
+Bibliographic and evaluation details are uneven. The DOI for Siswanto et al.~\cite{sboxSiswanto2025} needs verification; the record for ``AI-Enabled Threat Detection and Cybersecurity Enhancement'' \cite{sboxPandhare2026} does not establish its dataset, implementation, metrics, or results. PRISM \cite{sboxBhatt2025} has a described evaluation design but no confirmed numerical results. These papers remain relevant to the corpus, but unsupported quantitative claims are avoided.
+
+\section{Research Questions / Search Questions}\label{research-questions-search-questions}
+
+The search was intended to answer the following project-specific questions:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  What methods and system architectures are already used for IoT/network monitoring, intrusion or anomaly detection, and edge deployment?
+\item
+  Which datasets and test environments are used, and what can each environment actually validate?
+\item
+  How are detection systems evaluated beyond overall accuracy, including false-positive behaviour, latency, model size, CPU/memory use, and cross-dataset performance?
+\item
+  How do existing systems separate detection confidence, severity, risk, prioritization, explanation, recommendation, and the final security decision?
+\item
+  What evidence already exists for combining rule-based and ML detection, risk/trust scoring, XAI, human supervision, orchestration, and response?
+\item
+  Which limitations remain relevant to SentinelBox's SME/edge constraints, given available data, testbeds, time, and the Grade-I prohibition on autonomous enforcement?
+\item
+  What evidence would be needed to assess whether an action recommendation is justified by the recorded detection/risk evidence, respects policy constraints, and is operationally appropriate?
+\end{enumerate}
+
+These questions support the literature survey, not a claim that every question can be answered conclusively by the nine-paper matrix. Where an available record is incomplete, the chapter identifies the limit instead of inferring that the corresponding function is absent.
+
+\section{Literature Landscape / Taxonomy}\label{literature-landscape-taxonomy}
+
+\subsection{Detection methods and telemetry}\label{detection-methods-and-telemetry}
+
+The corpus covers personalized federated learning for heterogeneous devices \cite{sboxZhang2023}; BERT-based feature extraction with MLP classification \cite{sboxAli2025}; a pruned lightweight neural network \cite{sboxAbualhassan2025}; PSO/GWO-optimized IoT--cloud models \cite{sboxSiswanto2025}; an ANN--Random Forest DoS detector \cite{sboxNdaba2026}; and a Random Forest/XGBoost ensemble linked to risk scoring and mitigation \cite{sboxAnuganti2025}. Ileana et al.~\cite{sboxIleana2025} combine lightweight edge inference with distributed analysis and explanations. Pandhare et al.~\cite{sboxPandhare2026} is conceptually related, but its implementation is insufficiently documented for confident classification.
+
+Datasets also differ: CICIDS2017 is recorded for Anuganti et al.'s ensemble \cite{sboxAnuganti2025} and Ileana et al.'s explainable IDS \cite{sboxIleana2025}; TinyDNN uses TON\_IoT and Edge-IIoTset \cite{sboxAbualhassan2025}; Zhang et al. use heterogeneous/non-IID IoT partitions \cite{sboxZhang2023}; and ANN-RF uses simulated MATLAB traffic-volume scenarios \cite{sboxNdaba2026}. Siswanto et al.~\cite{sboxSiswanto2025} is described as using IoT--cloud traffic, though its dataset and numerical details are unconfirmed. PRISM \cite{sboxBhatt2025} assesses device posture using firmware information and emulated behaviour, rather than only continuous traffic classification.
+
+\subsection{System architectures and deployment environments}\label{system-architectures-and-deployment-environments}
+
+The papers span benchmark classification, federated learning, lightweight edge models, distributed/cloud analysis, IoT--cloud processing, and detection-to-response pipelines. These deployment conditions are not interchangeable: benchmark scores do not prove continuous gateway operation, and model inference time does not represent end-to-end latency across normalization, risk estimation, explanation, action checks, approval, and network changes.
+
+IoT and IIoT settings also differ. TinyDNN \cite{sboxAbualhassan2025} uses TON\_IoT and Edge-IIoTset with resource measures, whereas ANN-RF \cite{sboxNdaba2026} tests DoS detection in MATLAB simulations. These findings inform baseline and evaluation design but do not establish performance or response safety on an SME network. Consistent with the data-safety map, public datasets support detection tests while a controlled lab is needed to test recommendations and approval; neither constitutes production validation.
+
+\subsection{Risk, trust, prioritization, explainability, and response}\label{risk-trust-prioritization-explainability-and-response}
+
+Detection identifies suspicious events; confidence reflects model-output strength; severity estimates impact; risk combines likelihood and consequence; prioritization orders review; a decision selects a response; safety validation checks its permissibility and constraints; enforcement changes network state. These concepts are distinct.
+
+Anuganti et al.~\cite{sboxAnuganti2025} connect detection, dynamic risk scoring, and tiered mitigation, establishing prior work on detection-to-response. PRISM \cite{sboxBhatt2025} combines deterministic evidence and ML into a Composite Trust Score with machine-readable evidence, while Ileana et al.~\cite{sboxIleana2025} use SHAP explanations in an edge/distributed IDS. These studies inform risk assessment and explainability, but the available evaluations do not establish SentinelBox's full Grade-I workflow or show that explanations improve administrator decisions.
+
+Mentioning human involvement or automated response does not prove that action suitability or false-positive consequences were evaluated. The nine-paper corpus lacks consistent detail to determine whether comparable systems systematically assess these outcomes.
+
+\subsection{Evaluation approaches and recurring limitations}\label{evaluation-approaches-and-recurring-limitations}
+
+Reported metrics include accuracy, precision, recall, F1-score, FPR, inference/detection latency, model parameters, FLOPs/MACs, memory/CPU use, and alert filtering. Comparisons must account for differences in datasets, class balance, algorithms, hardware, and test conditions. Accuracy alone is inadequate for rare events, and reported test time is not equivalent to per-packet latency on a live gateway.
+
+The defensible recurring findings are limited: deployment realism varies, resource/performance reporting is incomplete in some studies, heterogeneity can affect detection, and model metrics alone do not establish decision quality or action safety. The corpus does \textbf{not} support claiming that harmful blocking, bounded actions, approval effectiveness, or pre-enforcement validation are universally absent.
+
+\section{Gap Discovery}\label{gap-discovery}
+
+The earlier candidate-gap analysis considered the nine-paper corpus and outlined three possible directions. It explicitly did \textbf{not} select a final gap. At that stage, Candidate 1 had the strongest evidence pattern within the corpus, Candidate 2 had medium confidence, and Candidate 3 had low-to-medium confidence because it depended more on an unresolved intersection than on repeated, explicit limitations across the core papers.
+
+\subsection{Candidate 1 --- Insufficient realistic validation of edge-based IoT intrusion detection beyond benchmark and simulation settings}\label{candidate-1-insufficient-realistic-validation-of-edge-based-iot-intrusion-detection-beyond-benchmark-and-simulation-settings}
+
+The corpus includes benchmarks, edge-model tests, resource measurements, and MATLAB simulation, but does not consistently establish operation on a real SME IoT network, where devices, policies, loads, and traffic may differ. Public datasets and a controlled testbed can address part of this concern through latency, throughput, CPU/memory, and model-size measurements. This concern is supported within the corpus, not as a field-wide absence claim. Candidate 1 remains an evaluation priority, but not the primary gap.
+
+\subsection{Candidate 2 --- Insufficient validation of IoT IDS performance across heterogeneous deployment conditions}\label{candidate-2-insufficient-validation-of-iot-ids-performance-across-heterogeneous-deployment-conditions}
+
+Personalized federated learning \cite{sboxZhang2023} addresses non-IID device distributions, and TinyDNN \cite{sboxAbualhassan2025} evaluates two datasets; therefore, heterogeneous evaluation is not wholly absent. However, the corpus does not establish a common assessment across unseen attacks, changing traffic, diverse devices, and the target appliance. Cross-dataset robustness remains a secondary concern, although project resources cannot reproduce the full diversity of SME deployments. Candidate 2 was not selected because a broad absence claim is unsupported, but generalization remains relevant to validation.
+
+\subsection{Candidate 3 --- Insufficient validation of the operational decision layer connecting detection outputs to safe security actions}\label{candidate-3-insufficient-validation-of-the-operational-decision-layer-connecting-detection-outputs-to-safe-security-actions}
+
+The corpus includes a detection--risk--response pipeline \cite{sboxAnuganti2025}, an interpretable trust score \cite{sboxBhatt2025}, and explainable detection \cite{sboxIleana2025}. However, available records do not clearly show systematic evaluation of action suitability, false-positive consequences, or pre-enforcement checks on a realistic SME IoT gateway. This is an unresolved intersection, not proof that its components are missing. Since Grade I excludes autonomous network changes, evaluation should focus on evidence-grounded recommendations, policy checks, administrator approval, and controlled scenarios—not claim proven live-enforcement safety. The earlier analysis rated this candidate low-to-medium confidence without selecting it as final.
+
+\section{Gap Analysis and Shortlisting}\label{gap-analysis-and-shortlisting}
+
+Shortlisting considered relevance to SentinelBox, support from identifiable evidence rather than missing fields, measurability with available datasets/testbeds, and fit with project scope and safety limits. Since no formal weighted scoring system is documented, the candidates are compared qualitatively rather than numerically.
+
+The initial analysis compared three candidates without choosing a final gap; the later decision narrowed Candidate 3 using the nine-paper corpus. Since Anuganti et al.~\cite{sboxAnuganti2025} already present a detection--risk--response pipeline, claiming that such systems are absent is indefensible. The remaining gap concerns the \textbf{specific intersection} of heterogeneous IoT detection/risk outputs, bounded enforcement actions, action suitability and safety, and realistic edge/SME constraints.
+
+Feasibility remains limited. CICIoT2023 and Bot-IoT support detection tests, while a controlled lab can test repeatable recommendations and approval gating. Baselines are manual review, rule-only, ML-only, and combined rule-plus-ML. No identified dataset combines live SME traffic with real Fortinet enforcement outcomes, and no expert ground truth validates absolute risk scores. The project therefore supports an engineering investigation, not claims of production-ready enforcement or fully validated safety.
+
+\section{Selected Gap}\label{selected-gap}
+
+The later research-gap decision selected the following provisional gap with \textbf{MEDIUM confidence}:
+
+\begin{quote}
+\textbf{Insufficient Validation of the Safety and Operational Appropriateness of Mapping IoT Detection/Risk Outputs to Bounded Network-Enforcement Actions Under Realistic Edge/SME Conditions.}
+\end{quote}
+
+The central question is:
+
+\begin{quote}
+When a system detects a threat and produces a risk or confidence result, how reliably can that information be turned into a safe and appropriate network action?
+\end{quote}
+
+The focused research question is:
+
+\begin{quote}
+To what extent can heterogeneous IoT detection/risk outputs be translated into network-enforcement actions that are safe and operationally appropriate when those decisions are systematically evaluated under realistic edge/SME conditions?
+\end{quote}
+
+The preferred wording of the evidence claim is deliberately limited:
+
+\begin{quote}
+The nine-paper corpus demonstrates IoT intrusion detection, lightweight edge models, risk/trust scoring, explainability, and at least one detection-to-risk-to-response pipeline. However, the available records provide limited and uneven evidence about systematic evaluation of the safety and operational appropriateness of mapping heterogeneous IoT detection/risk outputs to bounded network-enforcement actions under realistic edge/SME conditions, particularly with respect to false-positive consequences and action suitability. This is a provisional observation about the supplied corpus, not a claim that these topics are absent from the wider literature.
+\end{quote}
+
+This is a \textbf{validation gap}, not a claim that the underlying technologies are new. IoT IDS, ML-based detection, lightweight edge models, risk/trust scoring, XAI, detection-to-response pipelines, human-in-the-loop security, SOAR, approval-gated response, adaptive containment, and pre-execution validation must not be presented as individually novel. ``Limited evidence'' refers to the exact evaluation intersection identified above, not to the absence of these capabilities from the broader literature.
+
+The claim remains provisional because the corpus is small, unevenly documented, and not demonstrably exhaustive. A close study evaluating this intersection in an IoT/SME edge gateway with quantitative action-safety or decision-quality measures could weaken or invalidate the gap. In particular, FortiGate/FortiSOAR or equivalent studies of bounded enforcement, pre-enforcement checks, false-positive consequences, and decision quality should be investigated.
+
+\section{SOTA Shortlisting}\label{sota-shortlisting}
+
+The shortlist was based on technical closeness to the problem and usefulness as a comparator, not on publication date alone. Four papers in the nine-paper matrix are prioritized for detailed treatment:
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Anuganti et al.~\cite{sboxAnuganti2025}} --- the closest core-corpus example of edge detection connected to risk scoring and automated mitigation.
+\item
+  \textbf{Bhatt's PRISM \cite{sboxBhatt2025}} --- a useful comparator for combining deterministic evidence and ML assessment into an interpretable trust score.
+\item
+  \textbf{Abualhassan et al.'s TinyDNN \cite{sboxAbualhassan2025}} --- a resource-aware edge-IDS baseline with reported model-size, computation, memory, and test-time measures.
+\item
+  \textbf{Ndaba et al.'s ANN-RF study \cite{sboxNdaba2026}} --- a hybrid IoT DoS detector that reports accuracy, FPR, and latency, making it useful for discussing operational trade-offs.
+\end{itemize}
+
+The other five core papers remain relevant. Zhang et al.~\cite{sboxZhang2023} address heterogeneous device data; Ali et al.~\cite{sboxAli2025} present edge-oriented transfer learning; Siswanto et al.~\cite{sboxSiswanto2025} examine optimized IoT--cloud classifiers but have unverified numerical results in the available matrix; Ileana et al.~\cite{sboxIleana2025} combine edge detection and SHAP explanations; and Pandhare et al.~\cite{sboxPandhare2026} conceptually overlap with detection, response, and XAI but are too incompletely documented to support specific performance claims.
+
+\section{Selected SOTA --- Paper-by-Paper Analysis}\label{selected-sota-paper-by-paper-analysis}
+
+\subsection{Anuganti et al.~--- edge IDS with risk scoring and automated response}\label{anuganti-et-al.-edge-ids-with-risk-scoring-and-automated-response}
+
+Anuganti, Goud, and Sankaran \cite{sboxAnuganti2025} combine a Random Forest/XGBoost ensemble, dynamic multi-factor risk scoring, and tiered mitigation on Raspberry Pi-class hardware. The matrix associates the evaluation with CICIDS2017 and reports 99.8\% accuracy, sub-second inference, over 60\% benign-event filtering, and low FPR. These figures come from the supplied record and require full-paper verification before final thesis use.
+
+This is the corpus's clearest counterexample to claims that risk-aware detection and automated response have never been combined. It informs SentinelBox's detection and prioritization stages and rules out novelty claims based only on linking ML detection to risk scores. The supplied summary does not clearly establish systematic tests of action suitability, false-positive enforcement consequences, pre-enforcement checks, or real SME-network effects. This reflects the available description, not proof these elements are absent from the full paper.
+
+\subsection{Bhatt's PRISM --- security posture and trust scoring}\label{bhatts-prism-security-posture-and-trust-scoring}
+
+PRISM \cite{sboxBhatt2025} combines firmware inspection, behavioural emulation, CVE/CVSS correlation, rule-based compliance checks, anomaly detection, and interpretable supervised ML. It fuses these signals into a policy-aligned Composite Trust Score (CTS) and produces machine-readable evidence. The record describes datasets, metrics, baselines, and ablations but provides no numerical results.
+
+PRISM demonstrates how diverse security evidence can be consolidated into an interpretable assessment. Its focus is device onboarding and pre-admission posture, not continuous event monitoring or runtime validation of post-alert enforcement. It informs SentinelBox's evidence fusion, trust/risk representation, and auditability, but does not establish the full observe--detect--score--explain/recommend workflow. It also reinforces that a score and the resulting action decision are distinct.
+
+\subsection{Abualhassan et al.~--- IIoT-TinyDNN and resource-aware edge detection}\label{abualhassan-et-al.-iiot-tinydnn-and-resource-aware-edge-detection}
+
+TinyDNN \cite{sboxAbualhassan2025} targets the compute and memory demands of edge IDS models. The matrix describes a dense neural network pruned by magnitude at 20\%, 40\%, and 60\% sparsity, evaluated on TON\_IoT and Edge-IIoTset. On TON\_IoT, it reports 99.37\% accuracy, 1,537 parameters, and 8.24-second inference/test time. On Edge-IIoTset, the 40\%-sparsity model reports 92.99\% accuracy, 2,255 parameters, 4,384 FLOPs, and 5.41-second test time. The matrix also records up to 6.8\(\times\) fewer FLOPs and over 3\(\times\) faster inference than CNN in the paper's comparisons \cite{sboxAbualhassan2025}.
+
+TinyDNN shows why accuracy should be reported alongside model size, computational cost, memory, and defined timing conditions. Its test times reflect the paper's setup, not guaranteed packet-level latency on SentinelBox hardware. It provides a resource-aware edge-detection baseline but does not assess whether firewall actions are justified or safe; it informs feasibility rather than resolving the decision-validation gap.
+
+\subsection{Ndaba et al.~--- ANN-RF for IoT DoS detection}\label{ndaba-et-al.-ann-rf-for-iot-dos-detection}
+
+Ndaba, Mathonsi, and du Plessis \cite{sboxNdaba2026} evaluate an ANN--Random Forest hybrid for DoS detection using simulated IoT traffic-volume scenarios in MATLAB. The matrix reports 93\% accuracy and 5\% FPR for ANN-RF, compared with 87\% and 82\% accuracy for Random Forest and ANN. For 30 detected attacks, FPR is 5\%, 10\%, and 15\%, respectively. At 10 active devices, reported latency is 15 ms for ANN-RF, 20 ms for Random Forest, and 25 ms for ANN \cite{sboxNdaba2026}.
+
+The study reports FPR and latency alongside accuracy and compares the hybrid with standalone models. However, its evaluation is primarily simulated/MATLAB-based; real traffic, zero-day scenarios, additional datasets, and real-time edge deployment remain future needs. It informs evaluation metrics, not deployed SME performance, and does not assess action selection or enforcement safety. Its key lesson for SentinelBox is to measure false-alarm costs as well as detection performance.
+
+\subsection{Other core papers and their contribution}\label{other-core-papers-and-their-contribution}
+
+Zhang et al.~\cite{sboxZhang2023} study personalized federated learning for IoT data with non-independent and identically distributed (Non-IID) partitions across devices. The matrix reports test accuracies of 95.5\% and 93.4\% for the personalized approaches, stated as 8.4 and 6.3 percentage points above the FedAvg baseline, respectively. This supports treating device heterogeneity as a real threat to generalization. It does not establish that federated learning is required for SentinelBox, nor does it examine the risk-to-action decision stage.
+
+Ali et al.~\cite{sboxAli2025} describe a lightweight edge-oriented detector using a unified pretrained model, BERT-based semantic feature extraction, MLP classification, and SMOTE to address class imbalance. The available matrix reports 99\% accuracy, precision, recall, and F1-score, along with reduced latency and improved scalability. The same matrix indicates that this architecture is more complex than the planned rule-plus-ML pipeline. Its reported classification metrics should not be treated as evidence that the same design will transfer directly to SentinelBox's available hardware or data.
+
+Siswanto et al.~\cite{sboxSiswanto2025} describe optimized IoT--cloud intrusion detection using Random Forest with PSO and XGBoost with GWO. The matrix lists classification metrics such as accuracy, precision, recall, and F1-score, and states that the optimized methods improve on conventional approaches, but it marks the DOI and exact numerical results as requiring verification. This work supports the relevance of hybrid and optimized classifiers; it cannot support precise quantitative claims until the full paper and bibliographic record are checked.
+
+Ileana et al.~\cite{sboxIleana2025} present a three-tier IDS with lightweight edge ML/XAI, SHAP-based local explanations, distributed middleware, and cloud-backed threat analysis. The supplied matrix reports detection rates up to 96\%, latency below 50 ms, and reduced CPU/memory use compared with traditional models, using CIC-IDS2017. The study supports the feasibility of adding explainability to edge/distributed detection, but the available evaluation summary focuses on detection, explanation, and resources rather than downstream enforcement safety or administrator decision quality. Its use of CIC-IDS2017 also means the results should not be described as a dedicated SME IoT-network validation.
+
+Pandhare et al.~\cite{sboxPandhare2026} is conceptually relevant because the record associates the paper with AI/ML/DL, LSTM, CNN, federated learning, SOAR, XAI, and zero trust. However, the supplied matrix does not establish the dataset, implementation, metrics, numerical results, or exact IoT/SME applicability. It can be noted as potentially adjacent work, but it cannot carry specific empirical conclusions or be used to infer that any capability is absent.
+
+\section{Comparative Summary Table}\label{comparative-summary-table}
+
+The comparison below is deliberately conservative: it records the focus established by the supplied titles and narrative, and does not infer datasets, metrics, or safety validation where the archive does not verify them. The table is an evidence map, not a common benchmark; results from different datasets, splits, and attack populations cannot be compared as if they were measured under identical conditions.
+
+
+\begingroup
+\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.2}
+
+\begin{longtable}{|p{0.16\textwidth}|p{0.25\textwidth}|p{0.25\textwidth}|p{0.24\textwidth}|}
+\caption{Comparison of the nine retained core studies using evidence recorded in the project literature matrix. Source: nine-paper literature matrix and the cited studies; unverified details are explicitly identified.}
+\label{tab:nine-study-comparison}\\
+\hline
+\textbf{Study / Method} &
+\textbf{Dataset and reported evidence} &
+\textbf{Limitation / evidence quality} &
+\textbf{Relevance to SentinelBox}\\
+\hline
+\endfirsthead
+
+\multicolumn{4}{c}{\tablename\ \thetable\ -- continued from previous page}\\
+\hline
+\textbf{Study / Method} &
+\textbf{Dataset and reported evidence} &
+\textbf{Limitation / evidence quality} &
+\textbf{Relevance to SentinelBox}\\
+\hline
+\endhead
+
+\hline
+\multicolumn{4}{r}{Continued on next page}\\
+\endfoot
+
+\hline
+\endlastfoot
+
+AI-Powered Intrusion Detection Systems for IoT Devices with Risk Scoring and Automated Response. \cite{sboxAnuganti2025} &
+Random Forest/XGBoost ensemble with risk scoring and automated response. The matrix reports CICIDS2017, Raspberry Pi-class hardware, 99.8\% accuracy, sub-second inference, and over 60\% benign-event filtering. &
+Reported figures require verification against the full paper. The available record does not establish operational response safety in SME deployments. &
+Direct prior work on edge detection, risk scoring, and automated response. It challenges broad novelty claims about integrating these components.\\
+\hline
+
+IoT Intrusion Detection Based on Personalized Federated Learning. \cite{sboxZhang2023} &
+Personalized federated learning for heterogeneous IoT intrusion detection. The matrix reports non-IID partitions and test accuracies of 95.5\% and 93.4\%. &
+The precise dataset configuration and comparison conditions should be checked in the full paper. The study focuses on personalization and heterogeneity, not action safety. &
+Supports investigation of detection performance across heterogeneous IoT devices and data distributions.\\
+\hline
+
+PRISM: An AI-Augmented IoT Security Framework for Zero-Trust Device Validation, Vulnerability Correlation, and Compliance Assurance. \cite{sboxBhatt2025} &
+PRISM combines firmware inspection, behavioral emulation, vulnerability correlation, and a Composite Trust Score. &
+The matrix describes an evaluation design, but verified numerical results are unavailable in the supplied record. The focus is device posture and trust assessment. &
+Supports contextual risk/trust assessment and policy-aware decisions; does not by itself establish safe runtime enforcement.\\
+\hline
+
+Intelligent Intrusion Detection in IoT with Explainable AI and Distributed Web Systems. \cite{sboxIleana2025} &
+Three-tier IDS combining lightweight edge ML, explainability, and distributed processing. The matrix reports CIC-IDS2017, detection rate up to 96\%, and latency below 50 ms. &
+Reported values require full-paper verification. The available summary does not establish response safety or dedicated SME IoT-network validation. &
+Relevant to edge detection, explainability, distributed processing, and resource-aware design.\\
+\hline
+
+A Lightweight Intrusion Detection System for IoT Based on Deep Transfer Learning at the Edge. \cite{sboxAli2025} &
+Deep transfer learning using BERT-based feature extraction, MLP classification, and SMOTE. The matrix reports 99\% accuracy, precision, recall, and F1-score. &
+Exact test configuration and metric definitions require source verification. The architecture may be more complex than a lightweight rule-plus-ML pipeline. &
+Supports edge IDS research and highlights latency, scalability, and class-imbalance considerations.\\
+\hline
+
+Enhancing IoT-Cloud Intrusion Detection Using Hybrid Random Forest-PSO and XGBoost-GWO Models. \cite{sboxSiswanto2025} &
+Optimized hybrid detection using RF-PSO and XGBoost-GWO in an IoT-cloud setting. Classification metrics are discussed in the available record. &
+The DOI and exact numerical results require verification. Response suitability and operational safety are not established by the supplied matrix. &
+A potentially relevant hybrid-detection comparator, subject to bibliographic and results verification.\\
+\hline
+
+AI-Enabled Threat Detection and Cybersecurity Enhancement  . \cite{sboxPandhare2026} &
+AI-enabled cybersecurity; the available record associates the paper with LSTM, CNN, federated learning, SOAR, XAI, and Zero Trust. &
+Dataset, implemented methods, metrics, and numerical results are not established by the supplied matrix. Keywords alone do not verify implementation. &
+Potentially adjacent to detection and response, but cannot support specific empirical conclusions without source verification.\\
+\hline
+
+IIoT-TinyDNN: A Lightweight Intrusion Detection System for Edge-Based IIoT Security. \cite{sboxAbualhassan2025} &
+Pruned lightweight IIoT-TinyDNN evaluated on TON\_IoT and Edge-IIoTset. The narrative reports 99.37\% accuracy on TON\_IoT and 92.99\% for the specified 40\%-sparsity Edge-IIoTset configuration. &
+Results depend on dataset and sparsity configuration; reported test times are not equivalent to live gateway latency. Safe enforcement is outside the demonstrated detection metrics. &
+Supports resource-aware edge IDS design and evaluation of model size, computation, memory, and timing.\\
+\hline
+
+An Enhanced ANN-RF Hybrid Algorithm for DoS Attack Detection in IoT Networks. \cite{sboxNdaba2026} &
+ANN-RF hybrid for DoS detection using simulated IoT traffic in MATLAB. The matrix reports 93\% accuracy and 5\% FPR; standalone RF and ANN accuracies are 87\% and 82\%. &
+Simulation results do not establish real-network or production-SME performance. Reported values should be checked against the paper before final submission. &
+Supports comparison of detection performance and false-positive behavior, but not live action safety.\\
+\hline
+
+\end{longtable}
+\endgroup
+
+
+
+
+
+Table~\ref{tab:nine-study-comparison} provides a thematic comparison of the nine retained studies using the evidence recorded in the literature matrix. The reported metrics indicate that lightweight and hybrid ML-based intrusion detection, edge deployment, heterogeneous-device detection, explainability, and risk scoring have all been explored in related work. Therefore, SentinelBox's contribution should not be framed as the first integration of AI-based detection, risk scoring, or automated response. Instead, the remaining research question concerns how heterogeneous detection and risk outputs are translated into constrained network-enforcement actions, and whether those actions are systematically evaluated for suitability, safety, and operational consequences in an SME IoT edge environment. Although Anuganti et al. provide particularly relevant prior work on risk scoring and automated response, the available evidence does not establish that the proposed validation question has already been comprehensively addressed or that it remains entirely unexplored.
+
+
+Figure~\ref{fig:corpus-focus} summarizes the distribution of the nine studies across the six documented query families. The counts are corpus allocations described in the project records, not database hit counts or screening-flow totals. They show how the retained papers were organized, not how comprehensively the literature was searched.
+
+\begin{figure}[htbp]
+\centering
+\IfFileExists{Figures/corpus_focus_distribution.png}{%
+  \includegraphics[width=0.82\textwidth]{Figures/corpus_focus_distribution.png}%
+}{%
+  \fbox{\parbox{0.72\textwidth}{\centering
+  Figure unavailable: \texttt{Figures/corpus\_focus\_distribution.png}.\\
+  Restore the original image asset before final PDF submission.}}%
+}
+\caption{Nine-paper working corpus by documented query family. Counts represent retained corpus allocation, not database hits or screening-flow totals. Source: project search account and nine-paper literature matrix.}
+\label{fig:corpus-focus}
+\end{figure}
+
+
+
+
+In addition to the advanced research systems reviewed in
+Table~\ref{tab:nine-study-comparison}, simpler security-monitoring
+approaches provide useful baselines for evaluating SentinelBox.
+These include manual event review, rule-based detection,
+standalone machine-learning classifiers, combined rule-and-ML
+detection, and threshold-based recommendations.
+
+Table~\ref{tab:simpler-approaches} compares the functional scope
+and limitations of these approaches with the proposed SentinelBox
+workflow. The comparison is based on the documented project
+baseline plan and the relevant studies discussed in this chapter.
+It is a conceptual comparison rather than evidence of measured
+superiority. The simpler baselines are not all independent
+systems evaluated in the nine-paper corpus.
+
+\begingroup
+\small
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.2}
+
+\begin{longtable}{|p{0.16\textwidth}|p{0.25\textwidth}|p{0.25\textwidth}|p{0.24\textwidth}|}
+
+\caption{Comparison of security-monitoring approaches
+with the proposed SentinelBox workflow.
+The comparison describes capabilities and evaluation boundaries,
+not experimentally demonstrated performance.}
+\label{tab:simpler-approaches}\\
+
+\hline
+\textbf{Approach / Method} &
+\textbf{Main Functionality} &
+\textbf{Limitation / Evaluation Boundary} &
+\textbf{Relevance to SentinelBox}\\
+\hline
+\endfirsthead
+
+\multicolumn{4}{c}{\tablename\ \thetable\ -- continued from previous page}\\
+\hline
+\textbf{Approach / Method} &
+\textbf{Main Functionality} &
+\textbf{Limitation / Evaluation Boundary} &
+\textbf{Relevance to SentinelBox}\\
+\hline
+\endhead
+
+\hline
+\multicolumn{4}{r}{Continued on next page}\\
+\endfoot
+
+\hline
+\endlastfoot
+
+Manual Security Event Review &
+A human administrator inspects available security logs,
+identifies suspicious events, and determines whether
+further investigation or a response is necessary. &
+The process requires administrator effort, and its
+consistency depends on the available evidence and review
+procedure. The nine-paper corpus does not provide a
+controlled human-review benchmark for this project. &
+Provides a reference for assessing whether structured
+incident records, explanations, and recommendations
+could support administrator review. Human-effort or
+decision-quality benefits require separate evaluation.\\
+\hline
+
+Rule-Based Detection &
+Uses predefined signatures, conditions, or event rules
+to identify supported suspicious activities without
+requiring a trained machine-learning model. &
+Detection depends on the rules implemented and their
+coverage of the evaluated scenarios. Previously
+unrepresented behaviour may not match an existing rule. &
+Serves as a simpler detection baseline for evaluating
+whether adding machine learning provides measurable
+benefits under the same test conditions.\\
+\hline
+
+Standalone ML-Based Detection &
+Uses a trained classification model to identify suspicious
+network behaviour. Ndaba et al.\ \cite{sboxNdaba2026}
+report standalone Random Forest and ANN classifiers as
+comparators in simulated IoT DoS detection. &
+Performance depends on training data, features, class
+distribution, and evaluation conditions. Classification
+alone does not establish the suitability of a subsequent
+security response. &
+Provides an ML-only detection baseline for comparison
+with rule-only and combined rule-plus-ML approaches
+using consistent datasets and metrics.\\
+\hline
+
+Combined Rule-Based and ML Detection &
+Combines predefined detection rules with machine-learning
+classification outputs. This is a planned SentinelBox
+detection baseline rather than a separately verified
+system in the nine-paper matrix. &
+Combining methods does not guarantee better detection.
+The detection combination alone does not establish
+contextual risk validity, explanation quality, or
+recommendation safety. &
+Allows evaluation of whether the combined detection
+stage offers measurable differences from rule-only
+and ML-only detection before assessing the additional
+SentinelBox decision-support workflow.\\
+\hline
+
+Simple Threshold-Based Recommendations &
+Uses predefined risk categories or thresholds to
+generate a recommendation according to a fixed
+mapping. This is a proposed conceptual baseline
+for the recommendation stage. &
+A threshold alone does not establish whether an action
+is suitable for the affected device, operating context,
+or applicable security policy. &
+Provides a reference for comparing simple recommendations
+with recommendations checked against documented
+evidence, contextual information, and policy constraints.\\
+\hline
+
+Proposed SentinelBox Workflow &
+Proposes event collection and normalization, rule-based
+and ML-based detection, incident recording, contextual
+risk assessment, evidence-based explanations,
+policy-constrained recommendations, and administrator review. &
+The workflow remains a proposed engineering prototype.
+Its detection performance, resource feasibility,
+recommendation quality, and operational value require
+controlled implementation and evaluation. Autonomous
+network enforcement is excluded from Grade I. &
+Represents the integrated system under investigation.
+Evaluation will determine whether the additional
+decision-support stages provide useful, traceable,
+and policy-consistent recommendations without assuming
+superior performance in advance.\\
+\hline
+
+\end{longtable}
+\endgroup
+
+
+\paragraph{Explanation of the Comparison.}
+
+The comparison demonstrates that simpler security-monitoring
+approaches can address individual parts of the intrusion-detection
+and incident-management process. Manual review allows an
+administrator to interpret security events, while rule-based
+and standalone ML-based detection provide different mechanisms
+for identifying suspicious behaviour. A combined rule-and-ML
+approach may use complementary detection outputs, but its
+performance must be verified rather than assumed.
+
+Existing research also demonstrates more advanced combinations.
+Anuganti et al.\ \cite{sboxAnuganti2025} investigate intrusion
+detection with risk scoring and automated response, while
+PRISM \cite{sboxBhatt2025} examines contextual device trust
+assessment. Ileana et al.\ \cite{sboxIleana2025} investigate
+explainable intrusion detection. Therefore, the individual
+capabilities proposed for SentinelBox should not be presented
+as new or absent from existing systems.
+
+The intended contribution of SentinelBox is the controlled
+engineering evaluation of an integrated workflow that links
+detection evidence, contextual risk assessment, explanations,
+and policy-constrained response recommendations under
+SME-oriented edge conditions. The comparison does not claim
+that SentinelBox is more accurate, efficient, or secure than
+simpler alternatives. These questions require measurable
+evaluation under defined conditions.
+
+
+\paragraph{Fair Evaluation Methodology.}
+
+Detection performance will be evaluated by comparing rule-only, ML-only, and combined rule-plus-ML approaches using consistent datasets, preprocessing, data splits, and metrics. CICIoT2023 and Bot-IoT are potential datasets, subject to suitability checks. Training and testing will remain separate to prevent data leakage. Performance will be measured using precision, recall, F1-score, FPR, and PR-AUC, alongside latency, CPU, and memory usage on the selected hardware.
+
+Recommendation quality will be evaluated by comparing simple risk-threshold and policy-checked recommendations under identical controlled scenarios, focusing on evidence traceability, risk consistency, and policy compliance. Manual review will serve as a conceptual baseline unless controlled human evaluation is feasible.
+
+The evaluation will not claim real-world risk validity or operational safety without sufficient evidence. During Grade I, recommendations remain advisory, with no autonomous blocking, quarantine, or unauthorized firewall changes.
+
+
+
+\section{Summary}\label{chapter-synthesis-positioning}
+
+The nine-paper corpus represents IoT detection, lightweight edge IDS, risk/trust scoring, explainability, and detection-to-risk-to-response pipelines \cite{sboxZhang2023,sboxAli2025,sboxAbualhassan2025,sboxSiswanto2025,sboxNdaba2026,sboxAnuganti2025,sboxBhatt2025,sboxIleana2025,sboxPandhare2026}. SentinelBox should not claim novelty for these components or their general combination. The narrower question is whether a complete decision pathway can be evaluated for justified, constrained, and operationally appropriate recommendations in the target environment.
+
+\paragraph{Proposed Added Value of SentinelBox.}
+
+The proposed value of SentinelBox lies not in introducing new detection algorithms, but in connecting existing security capabilities into a traceable, administrator-oriented workflow. Compared with standalone detection baselines that primarily identify suspicious events, SentinelBox aims to link detection results with contextual risk assessment, evidence-based explanations, and policy-constrained response recommendations. This integration is intended to help SME administrators interpret incidents, prioritize their review, and assess proposed responses while retaining human control over security-sensitive decisions. The system also targets resource-conscious edge deployment. These potential benefits will be assessed through controlled evaluation rather than assumed to be proven.
+
+Baseline comparisons should use the same frozen dataset, preprocessing, train/development/test split, and metrics where applicable across manual review, rule-only, ML-only, and combined rule-plus-ML. Select thresholds on the development set and freeze them before held-out testing; no performance target is assumed in advance. Response tests can compare simple risk-threshold recommendations with policy-checked or approval-gated decisions using identical scenarios and action constraints.
+
+Data and scope limit the final claim. CICIoT2023 and Bot-IoT support detection and cross-dataset checks, while a controlled lab can test recommendations and approval. These cannot establish production-SME behaviour or guarantee real firewall-enforcement safety. Grade I ends with an explained recommendation to an administrator; operational consequences of live actions remain unvalidated unless scope and test conditions later include controlled enforcement.
+
+The gap remains \textbf{provisional with MEDIUM confidence}. The research will investigate how detection/risk evidence can support constrained, auditable, appropriate recommendations within edge/SME limits and available test resources. The initial six-paper search produced evidence maps; the structured search built the nine-paper matrix; and comparison of three candidates narrowed the validation question. This supports a defensible research position without claiming the contribution is already proven.
+
+\newpage

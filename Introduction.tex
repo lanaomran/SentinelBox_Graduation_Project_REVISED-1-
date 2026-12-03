@@ -1,0 +1,306 @@
+\chapter{Introduction}
+\label{chap:introduction}
+
+\section{Background and Motivation}
+\label{sec:background}
+
+The rapid growth of the Internet of Things (IoT) has changed the way organizations monitor, control, and manage their physical environments. IoT technologies enable devices such as sensors, smart cameras, access-control systems, industrial controllers, and other connected equipment to exchange information and provide services through networked infrastructures. These technologies can improve operational efficiency, automate routine activities, and support data-driven decision-making. However, the increasing number of connected devices also expands the potential attack surface of organizational networks, creating additional challenges for cybersecurity monitoring and incident management. A recent attack on French supermarket chains illustrates this risk: hackers gained control of the software managing refrigeration units, causing freezers in hundreds of stores to overheat and spoil food worth millions of euros, with the affected devices reportedly being older models whose security could not be updated \cite{bbcNews2026}. This incident shows that unpatched IoT devices can turn a cyber intrusion into physical damage, which highlights the need for continuous monitoring of logs and network activity to detect such intrusions early.
+
+IoT environments present several security challenges. Connected devices may have limited processing power, memory, and storage, which can restrict the security mechanisms they can support. Devices may also use different communication protocols, generate heterogeneous traffic patterns, and exhibit different normal behaviours. Consequently, detecting malicious activity across diverse devices can be difficult, particularly when security monitoring must operate under limited computational resources. Compromised devices may be used to perform denial-of-service attacks, scan network services, communicate with malicious infrastructure, or participate in other unauthorized activities. Effective intrusion detection is therefore an important component of protecting IoT-connected environments.
+
+Machine learning (ML) is widely studied for identifying suspicious network behaviour. Unlike approaches that rely exclusively on predefined rules, ML-based intrusion detection systems learn patterns from training data and use them to classify network activity. Existing approaches include federated learning, lightweight neural networks, hybrid classifiers, and ensemble methods. Their suitability depends on factors such as detection performance, computational cost, and the characteristics of the data and deployment environment.
+
+Although intrusion detection is essential, identifying a suspicious event is only one part of an effective security process. Security administrators may receive numerous alerts from different monitoring components, and not every alert represents the same level of risk. Administrators must interpret the available evidence, consider the affected device and network context, prioritize incidents, and determine an appropriate response. A detection system that generates alerts without providing useful context or understandable recommendations may therefore leave a substantial amount of decision-making work to the administrator.
+
+Risk assessment and explainability can help address parts of this challenge. Risk-scoring approaches can combine relevant information to support incident prioritization, while explainable artificial intelligence (XAI) techniques can help communicate the evidence behind a model’s prediction. Anuganti et al. investigated an IoT intrusion detection approach incorporating risk scoring and automated response, while Ileana et al. examined explainable intrusion detection in a distributed environment \cite{sboxAnuganti2025,sboxIleana2025}. The project notes also mention related work on adaptive containment, digital-twin security orchestration, safety-aware autonomy (ENTRUST), and counterfactual pre-execution validation. Full bibliographic details for several of these references were not available in the supplied archive, so they have not been included as formal citations pending verification.
+
+Nevertheless, detecting an attack, calculating a risk score, recommending a response, and executing a security action are different operations. A high model confidence does not necessarily indicate high operational risk, and a high risk score does not automatically authorize a disruptive action. For example, blocking a device because of a false-positive alert could interrupt a legitimate business service. Similarly, a recommendation based on incomplete or incorrect contextual information may be inappropriate even when the underlying detection model performs well.
+
+These concerns are particularly relevant to small and medium-sized businesses (SMEs), which may need practical security-monitoring capabilities without the computational resources or dedicated security personnel available in larger organizations. An edge-oriented security appliance may offer a practical way to collect security events, identify suspicious behaviour, organize incidents, and support administrator decisions. However, its suitability depends on the actual hardware, workload, detection methods, and decision workflow, all of which require evaluation rather than assumption.
+
+This project proposes SentinelBox, a hardware–software security appliance intended to support IoT security monitoring and administrator decision-making in an SME-oriented environment. The proposed workflow connects event collection and normalization with rule-based and machine-learning detection, incident recording, risk assessment, evidence-based explanation, and response recommendation. The system is intended to support a human administrator rather than replace the administrator’s authority over security-sensitive decisions.
+
+The motivation for SentinelBox is therefore not simply to introduce another intrusion detection algorithm. Instead, the project investigates how detection and risk evidence can be organized into a traceable, constrained, and understandable recommendation process under edge-deployment and SME-oriented conditions. This direction provides the foundation for the problem definition, research gap, requirements analysis, and proposed system described in the following sections.
+
+\section{Problem Definition}
+\label{sec:problem-definition}
+
+IoT-connected environments require security mechanisms that can identify suspicious behaviour and give administrators enough information to assess and manage potential incidents. The problem addressed here is not the absence of detection or risk-assessment methods, but how these capabilities can be brought together and evaluated within the constraints of a specific deployment. Chapter~2 reviews the relevant approaches and explains how they inform the design of SentinelBox.
+
+However, the presence of these individual capabilities does not, by itself, establish that an integrated system can produce appropriate and policy-compliant security recommendations under a particular deployment's constraints. Detection performance, resource consumption, contextual risk assessment, explanation quality, and response suitability represent related but distinct evaluation concerns. Furthermore, results obtained from public datasets or experimental testbeds cannot automatically be transferred to a specific SME network or edge device.
+
+The engineering problem addressed by this project is therefore the design and controlled evaluation of a proposed security-monitoring workflow that connects heterogeneous security-event evidence to explainable, risk-informed, and appropriately constrained recommendations for a human administrator.
+
+SentinelBox is intended to address this problem through a structured sequence of operations:
+\begin{enumerate}
+    \item Collect supported security and network events from available sources.
+    \item Normalize the events and preserve relevant contextual information.
+    \item Apply rule-based and machine-learning methods to identify supported suspicious scenarios.
+    \item Record detected incidents and calculate documented risk categories using available evidence.
+    \item Provide understandable explanations and recommendations linked to the recorded evidence.
+    \item Support administrator review, evidence-based appeals, and reporting.
+    \item Evaluate detection behaviour, recommendation constraints, traceability, and resource consumption under defined test conditions.
+\end{enumerate}
+
+The scope is deliberately bounded. SentinelBox is proposed for a controlled prototype and is not assumed to be a production-ready commercial appliance. Its target hardware and final operating configuration remain to be selected. Integration with Fortinet equipment is conditional on access to an authorized and compatible environment. The project does not assume that a specific Fortinet device, interface, or production network topology is already available.
+
+The project also distinguishes a recommended response from an executed response. During the current Grade-I scope, recommendations are advisory, and the system is not intended to autonomously block devices, quarantine hosts, or make live firewall configuration changes. Any future enforcement-capable functionality would require an explicitly approved scope, appropriate safety controls, and additional validation.
+
+Accordingly, the problem can be stated as follows:
+
+\begin{quote}
+\textit{How can a resource-conscious IoT security-monitoring prototype connect event detection and contextual risk assessment to evidence-based, auditable, and policy-compliant security recommendations, and how can the resulting workflow be evaluated fairly under controlled SME-oriented edge conditions?}
+\end{quote}
+
+This question defines the project's engineering focus. Whether the proposed system improves detection or operational effectiveness will be determined through evaluation.
+
+\section{Research Gap and State of the Art}
+\label{sec:research-gap}
+
+\subsection{Existing Research and State of the Art}
+\label{subsec:state-of-art}
+
+The literature reviewed in Chapter~\ref{literature-review} establishes that several components relevant to SentinelBox have already been investigated.
+
+First, IoT intrusion detection has been explored through different machine-learning architectures and data-processing strategies. Zhang et al. investigated personalized federated learning for heterogeneous IoT data, while Ali et al. and Abualhassan et al. examined approaches intended to support lightweight detection at the edge \cite{sboxZhang2023,sboxAli2025,sboxAbualhassan2025}. Hybrid detection methods have also been studied, including optimized IoT--cloud classifiers and ANN--Random Forest approaches for denial-of-service detection \cite{sboxSiswanto2025,sboxNdaba2026}. These studies provide relevant evidence for selecting detection baselines and identifying evaluation dimensions such as precision, recall, F1-score, false-positive rate, latency, and resource use.
+
+Second, previous work has addressed risk assessment, trust evaluation, and explainability. Anuganti et al. investigated risk scoring connected to intrusion detection and automated mitigation, while Bhatt et al. presented PRISM, which combines security evidence and machine learning in device trust assessment. Ileana et al. examined explainable intrusion detection using SHAP-based explanations in a distributed architecture \cite{sboxAnuganti2025,sboxBhatt2025,sboxIleana2025}. These approaches establish that contextual security assessment and explanations are relevant components of existing research rather than capabilities unique to SentinelBox.
+
+Third, research has examined the relationship between security detection and response. The project notes mention four related approaches: IoT-oriented adaptive containment attributed to Ortiz-Garcés et al.; digital-twin security orchestration attributed to Nguyen et al.; safety-aware autonomy under the name ENTRUST; and counterfactual pre-execution validation attributed to Kizhakel and Pande. The full source records for these references were not available in the supplied archive, so their bibliographic details must be confirmed before they are formally cited. These references are relevant when assessing claims about the novelty of integrated response, human supervision, and response validation.
+
+Consequently, SentinelBox cannot reasonably claim novelty solely because it combines intrusion detection, risk scoring, explainability, or response automation. Its research position must instead be established through a clearly bounded problem, a transparent design, and a reproducible evaluation of the particular workflow proposed for the project.
+
+To make the current research position explicit, Table~\ref{tab:chapter1-sota} summarizes representative
+studies already discussed in this section. The comparison is intentionally limited to the focus and evidence
+reported in the available project literature matrix. It does not treat results obtained from different datasets
+and test conditions as directly comparable, and it does not infer that an unreported capability is absent.
+
+\begin{table}[htbp]
+    \centering
+    \caption{High-level comparison of representative research relevant to SentinelBox.}
+    \label{tab:chapter1-sota}
+    \small
+    \renewcommand{\arraystretch}{1.2}
+    \begin{tabular}{|p{0.19\textwidth}|p{0.25\textwidth}|p{0.25\textwidth}|p{0.21\textwidth}|}
+        \hline
+        \textbf{Study} &
+        \textbf{Main focus} &
+        \textbf{Relevant contribution} &
+        \textbf{Boundary relevant to SentinelBox} \\
+        \hline
+        Zhang et al.~\cite{sboxZhang2023} &
+        Personalized federated learning for heterogeneous IoT data. &
+        Addresses device and data heterogeneity in IoT intrusion detection. &
+        Primarily concerns detection across heterogeneous data; it does not establish the suitability of downstream security actions. \\
+        \hline
+        Abualhassan et al.~\cite{sboxAbualhassan2025} &
+        Lightweight neural-network-based intrusion detection for edge-oriented IIoT environments. &
+        Provides a resource-aware detection direction and edge-related evaluation measures. &
+        Detection and resource evaluation do not, by themselves, validate recommendation quality or enforcement safety. \\
+        \hline
+        Ndaba et al.~\cite{sboxNdaba2026} &
+        ANN--Random Forest hybrid detection for DoS attacks in IoT networks. &
+        Provides a hybrid-detection example and discusses measures including false-positive rate and latency. &
+        Its reported detection focus does not establish a complete evidence-to-approval decision pathway. \\
+        \hline
+        Anuganti et al.~\cite{sboxAnuganti2025} &
+        IoT intrusion detection connected to risk scoring and automated response. &
+        Represents close prior work combining detection, risk assessment, and mitigation. &
+        The project literature record does not establish that its evaluation is equivalent to SentinelBox's intended SME/edge conditions or validates the same response-suitability questions. \\
+        \hline
+        Bhatt et al.~\cite{sboxBhatt2025} &
+        PRISM framework for IoT device trust assessment using security evidence and machine learning. &
+        Provides a comparator for contextual device assessment and trust-oriented decisions. &
+        Device trust assessment is related to, but distinct from, validating the operational suitability of a proposed network response. \\
+        \hline
+        Ileana et al.~\cite{sboxIleana2025} &
+        Explainable IoT intrusion detection in a distributed architecture. &
+        Examines SHAP-based explanations alongside detection and distributed processing. &
+        The available summary does not establish downstream enforcement safety or administrator decision quality in an SME IoT deployment. \\
+        \hline
+    \end{tabular}
+\end{table}
+
+The comparison indicates that the individual capabilities relevant to SentinelBox have substantial
+precedents. The intended distinction is therefore not a claim that these capabilities are new, but the
+project's bounded investigation of how heterogeneous detection and contextual risk evidence can support
+traceable, policy-constrained recommendations that remain subject to administrator oversight, and how
+that workflow can be assessed under controlled SME-oriented edge conditions.
+
+\subsection{Evidence-Backed Research Gap}
+\label{subsec:evidence-backed-gap}
+
+The Chapter~\ref{literature-review} synthesis identifies a narrower, provisional research gap concerning the evaluation of the complete decision pathway under the intended IoT/SME edge conditions. Although prior studies address several of the relevant components, the available evidence does not establish that their reported results can be transferred directly to SentinelBox's proposed operating environment or that they demonstrate the same combination of requirements and evaluation criteria.
+
+The remaining engineering question concerns how heterogeneous detection outputs and contextual risk information can be connected to recommendations that are justified by available evidence, consistent with defined policy constraints, reviewable by an administrator, and measurable under a specified resource envelope.
+
+This gap has four closely related dimensions:
+\begin{itemize}
+    \item \textbf{Evidence-to-recommendation traceability:} whether a proposed recommendation can be linked to the recorded event, detection output, contextual information, and documented risk assessment that support it.
+    \item \textbf{Policy-constrained decision support:} whether recommendations comply with predefined restrictions and remain separate from the authority to execute disruptive actions.
+    \item \textbf{Fair and reproducible evaluation:} whether alternative detection and recommendation approaches can be compared using consistent datasets, preprocessing, test conditions, and evaluation criteria.
+    \item \textbf{Edge-oriented feasibility:} whether the proposed workflow can be evaluated for processing latency, throughput, CPU and memory consumption, and other relevant resource constraints on the selected target hardware.
+\end{itemize}
+
+Together, these dimensions define the engineering question investigated in this project; they do not imply that existing systems lack these capabilities. The literature review includes systems that already investigate adaptive containment, safety-aware response, and pre-execution validation. The distinction must therefore be established through the precise evaluation conditions, system boundaries, and measured outcomes adopted by SentinelBox.
+
+The gap remains \textbf{provisional, with medium confidence}, as documented in Chapter~2. The available evidence does not establish a universal absence of suitable systems, and the project does not claim to be the first to integrate detection and response. Furthermore, without domain-expert or administrator ground truth, a consistency check can establish whether a risk-assessment procedure behaves reproducibly, but it cannot establish that its scores accurately represent real-world security risk.
+
+To investigate this gap, SentinelBox will use controlled evaluation methods. Detection alternatives will be compared on consistent data splits and with a common set of metrics where applicable. Risk categorization will be checked for consistency across defined scenarios. Explanations and recommendations will be assessed against recorded evidence and documented policies. Response-related testing will focus on recommendation suitability, policy compliance, auditability, and correct approval gating, rather than claiming that live enforcement has been proven safe.
+
+The detailed literature comparison, supporting evidence, limitations, and rationale for selecting this gap are presented in Chapter~2.
+
+\section{Aim and Objectives}
+\label{sec:aim-objectives}
+
+\subsection{Aim}
+\label{subsec:aim}
+
+The main aim of this project is to design and evaluate SentinelBox, a proposed edge-oriented IoT security-monitoring prototype that combines rule-based and machine-learning detection, contextual risk assessment, evidence-based explanations, and policy-compliant response recommendations to support human administrators in SME-oriented environments.
+
+\subsection{Objectives}
+\label{subsec:objectives}
+
+The project will pursue the following objectives:
+\begin{enumerate}
+    \item \textbf{Define system requirements:} establish a traceable set of functional, non-functional, safety, and integration requirements derived from the project proposal, literature evidence, and documented constraints.
+    \item \textbf{Design event processing and detection:} define an event-ingestion and normalization workflow and specify how rule-based and machine-learning detection will identify the suspicious scenarios supported by the selected data and test environment.
+    \item \textbf{Establish reproducible detection evaluation:} define and apply a fair comparison of rule-only, ML-only, and combined rule-plus-ML detection, where supported by the implementation, using consistent data splits, preprocessing, and relevant metrics such as precision, recall, F1-score, false-positive rate, and PR-AUC.
+    \item \textbf{Define contextual risk assessment:} specify a documented method for assigning Low, Medium, or High risk categories using available evidence and evaluate the consistency and reproducibility of the resulting classifications across defined scenarios.
+    \item \textbf{Provide evidence-based explanations and recommendations:} design a workflow that links explanations and proposed responses to recorded events, detection outputs, contextual information, and applicable policy constraints.
+    \item \textbf{Preserve human oversight and auditability:} specify and evaluate the controls that keep recommendations separate from execution authority, including administrator approval requirements for any enforcement-capable action and records of the relevant decision lifecycle.
+    \item \textbf{Evaluate operational feasibility:} measure the implemented prototype's relevant processing latency, throughput, CPU and memory consumption, and other applicable resource indicators under a documented workload on the selected target hardware.
+    \item \textbf{Verify functional behaviour and limitations:} develop test cases that trace system requirements to verification methods and report completed tests, observed results, unresolved issues, and limitations without assuming successful outcomes in advance.
+\end{enumerate}
+
+These objectives are intended to be measurable through documented artefacts, controlled tests, and reported evaluation results. Numerical acceptance thresholds for detection and resource performance will be established only after the relevant datasets, target hardware, workload, baseline methods, and evaluation conditions have been confirmed. Implementation and evaluation results will be reported in the later chapters.
+
+\section{Proposed Contributions and Uniqueness}
+\label{sec:contributions}
+
+SentinelBox is positioned as an engineering prototype and evaluation study rather than a claim of a fundamentally new intrusion detection algorithm. Its proposed contribution lies in specifying, implementing where feasible, and evaluating a traceable workflow that connects event evidence to security recommendations within a defined operating and safety boundary.
+
+The anticipated contributions are as follows.
+
+\begin{enumerate}
+    \item \textbf{An integrated, requirements-driven security-monitoring design.} SentinelBox will specify how event ingestion, normalization, rule-based detection, ML-based detection, incident recording, contextual risk assessment, explanations, recommendations, administrator review, and reporting fit within one proposed system architecture. Each capability will be related to explicit requirements and verification methods.
+
+    \item \textbf{A reproducible detection comparison.} Where the necessary implementation and data are available, the project will compare rule-only, ML-only, and combined rule-plus-ML approaches under consistent evaluation conditions. The resulting comparison will report the measured outcomes rather than assume that combining methods necessarily improves performance.
+
+    \item \textbf{Evidence-grounded, policy-compliant recommendations.} The proposed workflow will preserve the relationship between security evidence, incident assessment, and a recommended response. Recommendation generation will remain distinct from policy validation, administrator approval, and action execution.
+
+    \item \textbf{Explicit safety and auditability boundaries.} The design will distinguish observed events, model predictions, risk classifications, explanations, recommendations, approval decisions, and execution records. This separation is intended to make security decisions more reviewable and prevent advisory model or generative-AI outputs from independently authorizing disruptive actions.
+
+    \item \textbf{Controlled assessment of edge feasibility.} The project will define measurements for processing performance and resource consumption on the selected target device. The results will be interpreted in relation to the actual test configuration, workload, and hardware rather than generalized to all IoT gateways or SME environments.
+
+    \item \textbf{A transparent account of validation limitations.} The evaluation will distinguish functional verification, offline detection experiments, controlled workflow tests, and evidence from real operational environments. Public datasets can support detection evaluation, while controlled laboratory scenarios can support tests of recommendation and approval workflows. Neither alone establishes production readiness or real-world administrator effectiveness.
+\end{enumerate}
+
+These contributions describe the intended work and will be assessed through implementation and evaluation. The project does not claim that the individual methods are new, that SentinelBox outperforms existing systems, or that its recommendations have already been demonstrated to reduce security incidents. Any claim of uniqueness will therefore depend on the final system design, evaluation conditions, and results.
+
+\section{Scope and Boundaries}
+\label{sec:scope}
+
+The scope of SentinelBox is limited to a controlled prototype intended to investigate IoT security monitoring and administrator decision support in an SME-oriented edge environment.
+
+\subsection{Included in the Project Scope}
+\label{subsec:included-scope}
+
+The project includes:
+\begin{itemize}
+    \item Ingestion of supported security and network events from available sources.
+    \item Event normalization and preservation of available contextual information.
+    \item Rule-based and machine-learning detection for defined suspicious scenarios.
+    \item Incident recording and preservation of relevant evidence.
+    \item Documented contextual risk scoring and classification into Low, Medium, and High categories.
+    \item Administrator-readable explanations and evidence-based response recommendations.
+    \item Support for incident review, evidence-based appeals, and incident/system reporting.
+    \item Defined controls for policy validation, human approval, and action auditability.
+    \item Functional testing and measurement of applicable detection and resource-performance metrics.
+    \item Controlled or simulated evaluation using authorized data sources and laboratory environments.
+\end{itemize}
+
+\subsection{Excluded from the Current Scope}
+\label{subsec:excluded-scope}
+
+The current scope excludes:
+\begin{itemize}
+    \item Autonomous blocking, quarantine, or other unrestricted disruptive network enforcement.
+    \item Unapproved live firewall configuration changes or testing against public or third-party networks.
+    \item Claims of production deployment, production readiness, or guaranteed security effectiveness.
+    \item Claims of validated real-SME behaviour without representative operational evidence.
+    \item Claims of administrator usability or improved decision-making without an appropriate human evaluation.
+    \item Claims of absolute risk-score validity without suitable expert or administrator ground truth.
+    \item Assumptions that a particular ML model, hardware configuration, Fortinet interface, or production topology has already been selected and verified.
+\end{itemize}
+
+Raspberry Pi or mini-PC deployment is the intended hardware direction, but the final device and its resource configuration remain to be confirmed. The proposed workload, performance-test configuration, and acceptance criteria must also be finalized before performance conclusions are drawn.
+
+Public datasets, including CICIoT2023 and Bot-IoT, are identified in the project evidence as possible resources for detection experiments. Their use will depend on confirming dataset suitability, labels, preprocessing, and the final evaluation design. Results from such datasets will be reported as dataset-based findings and will not be presented as proof of live SME network performance.
+
+Fortinet integration is conditional on access to an authorized and compatible environment. A simulated interface or local test can verify the behaviour of the tested component, but it cannot establish successful integration with an external firewall that was not available for testing.
+
+The project also does not assume the presence of an industrial partner. No customer-approved requirements, stakeholder interviews, or completed industrial validation are established by the available project evidence. These limitations define the boundaries within which the design and eventual results should be interpreted.
+
+\section{Methodology Overview}
+\label{sec:methodology}
+
+The project follows a requirements-driven engineering methodology in which literature evidence and documented project constraints inform system analysis, design, implementation, and evaluation. The methodology is organized into the following stages.
+
+\begin{enumerate}
+    \item \textbf{Literature evidence.} Chapter~2 examines relevant work on IoT intrusion detection, lightweight and edge-oriented models, risk and trust assessment, explainability, response recommendation, safety-aware automation, and pre-execution validation. It identifies the capabilities already established in the literature and the limitations that remain relevant to the project's intended setting.
+
+    \item \textbf{Research gap and project boundaries.} The evidence is synthesized into a narrow, provisional research question concerning the evaluation of evidence-based, policy-compliant security recommendations under IoT/SME edge conditions. The synthesis also establishes the project's safety boundary and limits the claims that can be supported by the planned evaluation.
+
+    \item \textbf{Requirements analysis.} The selected gap, proposal, available evidence, and engineering constraints inform requirements elicitation and consolidation. Functional and non-functional requirements are distinguished from assumptions, implementation choices, and future validation needs. Requirements are linked to verification methods where feasible.
+
+    \item \textbf{System design.} The requirements are translated into a proposed architecture and workflow covering event processing, detection, incident records, risk assessment, explanations, recommendations, administrator review, auditability, and conditional external integration.
+
+    \item \textbf{Implementation.} The approved design will be implemented to the extent supported by the available hardware, software environment, datasets, and project resources. The selected model, event schema, preprocessing, software versions, and test configuration will be documented to support reproducibility.
+
+    \item \textbf{Verification and validation.} Functional tests will examine whether implemented components satisfy their specified requirements. Detection experiments will use consistent evaluation conditions and suitable metrics. Risk categorization will be checked for consistency, while explanations and recommendations will be assessed against recorded evidence and documented policies. Performance and resource consumption will be measured on the selected hardware. The evaluation will distinguish demonstrated behaviour from assumptions and planned work.
+\end{enumerate}
+
+The overall methodology is summarized below:
+
+\begin{center}
+\fbox{\parbox{0.94\textwidth}{\centering
+Literature Evidence
+$\longrightarrow$ Research Gap
+$\longrightarrow$ Requirements
+$\longrightarrow$ System Design
+$\longrightarrow$ Implementation
+$\longrightarrow$ Verification and Validation
+}}
+\end{center}
+
+Chapter~3 documents the system analysis, requirements basis, and proposed high-level design for this process. Chapter~4 records the Graduation Project I progress and time plan. Implementation and experimental evaluation are planned for Graduation Project II and must be reported according to the evidence actually obtained; they are not considered complete merely because the methodology has been defined.
+
+
+
+\section{Thesis Organization}
+\label{sec:thesis-organization}
+
+The remainder of this thesis is organized into five chapters.
+
+\textbf{Chapter~2 -- Literature Review} reviews research relevant to SentinelBox, including IoT intrusion
+detection, lightweight and edge-oriented machine learning, hybrid detection, risk and trust assessment,
+explainability, response recommendation, safety-aware automation, and pre-execution validation. It
+documents the search strategy and the construction of the working literature corpus, compares the
+available evidence, discusses limitations and counterexamples, and establishes the provisional research
+gap that motivates the project.
+
+\textbf{Chapter~3 -- Proposed System Design} presents the engineering analysis and proposed high-level design of SentinelBox. It describes the operating context and system boundary, stakeholders and actors, requirements elicitation and consolidation, functional and non-functional requirements, assumptions, technical constraints, safety boundaries, and the proposed system structure and interactions. It also considers relevant industry standards and engineering frameworks, including OMG UML, NIST guidelines, and OWASP security practices, to provide guidance for system modelling, AI risk management, secure software development, and application security. These references support the engineering decisions and planned verification activities without implying formal compliance or certification. The chapter also identifies unresolved design decisions and the verification evidence required in the next project phase.
+
+\textbf{Chapter~4 -- Time Plan} records the Graduation Project I progress and presents the project time
+plan. It summarizes completed work, the distribution of responsibilities and contributions, and the
+planned activities and milestones relevant to the project schedule.
+
+\textbf{Chapter~5 -- Conclusions and Graduation Project II Work Plan} provides an initial conclusion
+summarizing the problem addressed, the research and requirements work established during Graduation
+Project I, and the current design direction. It then identifies the main implementation, integration,
+verification, and evaluation activities planned for Graduation Project II. Conclusions about detection
+performance, operational feasibility, or system effectiveness will be made only after the corresponding
+evidence has been obtained.
+
+The references cited throughout the thesis are listed after Chapter~5.

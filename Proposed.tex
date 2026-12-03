@@ -1,0 +1,438 @@
+\chapter{Proposed System Design}\label{chapter:proposed-system-design}
+
+\section{Analysis}\label{sec:sentinelbox-analysis}
+
+\subsection{Introduction}\label{subsec:analysis-introduction}
+
+This chapter translates SentinelBox's documented project scope, research evidence, and safety constraints into traceable requirements and a preliminary system design. Chapter 2 established that IoT detection, risk scoring, explainability, and response are not individually novel; the project instead examines how these functions can support auditable, policy-constrained recommendations in an SME-oriented edge setting \cite{sboxAli2025,sboxAbualhassan2025,sboxAnuganti2025,sboxIleana2025}.
+
+Requirements were derived from project evidence, screened for feasibility and testability, and linked to planned verification. This is a controlled-prototype design, not evidence of implementation, industrial validation, production readiness, or safe autonomous enforcement.
+
+\subsection{Stakeholders and Operating Context}\label{subsec:stakeholders-operating-context}
+
+SentinelBox is a proposed edge-oriented hardware--software appliance for IoT security monitoring. A Raspberry Pi or mini-PC is the intended platform, but the exact device, workload, and resource envelope remain unselected. Development may use supported simulated or laboratory events; Fortinet interaction requires a compatible, authorized environment. The contextual roles and dependencies in Table~\ref{tab:analysis-actors} do not imply completed stakeholder interviews, an industrial partner, or a deployed production network. The table describes the wider operating context; it should not be read as a list of UML actors. The runtime external actors represented in the use-case model are specified separately in Section~\ref{subsec:design-boundary-actors}.
+
+\begin{table}[htbp]
+\centering
+\caption{Actors and external dependencies in the proposed operating context.}
+\label{tab:analysis-actors}
+\begin{tabular}{|p{0.22\textwidth}|p{0.68\textwidth}|}
+\hline
+\textbf{Actor / dependency} & \textbf{Role and boundary}\\
+\hline
+Security administrator & Reviews incident evidence, risk, explanation, and recommendation; retains decision authority.\\
+\hline
+IoT / network event sources & Supply supported live, simulated, or demonstration events; source availability and formats must be documented.\\
+\hline
+Authorized integration environment & May provide Fortinet logs or test interfaces only if access, compatibility, and authorization are confirmed.\\
+\hline
+Project team / evaluator & Defines controlled scenarios, records measurements, and verifies outputs; no production environment is assumed.\\
+\hline
+\end{tabular}
+\end{table}
+
+The design must retain event provenance for review and document the actual hardware, configuration, and test conditions. Tests must remain within authorized environments (\texttt{SRC-005}); results cannot automatically be generalized to live SMEs.
+
+\subsection{Requirements Elicitation}\label{subsec:requirements-elicitation}
+
+Requirements were elicited through documentary analysis rather than customer workshops. The principal evidence sources were:
+\begin{itemize}
+  \item \textbf{SRC-001 -- Project proposal:} intended capabilities, deployment direction, and scope; the underlying source is partially available in the requirements package.
+  \item \textbf{SRC-002 -- Literature corpus:} nine core papers informing technical trade-offs and evaluation methods, not unverified performance targets.
+  \item \textbf{SRC-003 -- Provisional research gap:} validation of evidence-to-response decisions in constrained edge/SME conditions (medium confidence).
+  \item \textbf{SRC-004/005 -- Verified constraints:} advisory Grade-I scope and controlled, authorized testing.
+\end{itemize}
+
+Candidate rationales were distinguished as direct project evidence (E1), research evidence (E2), recurring research limitation (E3), best practice (E4), assumption (E5), or future validation (E6). Candidates were then screened for necessity, clarity, feasibility, traceability, testability, and safety. Inclusion in the requirements baseline does not prove implementation or successful verification.
+
+\subsection{Candidate Requirements}\label{subsec:candidate-requirements}
+
+Table~\ref{tab:candidate-requirements} summarizes the main candidate groups and recorded consolidation decisions; it does not reconstruct unrecorded elicitation steps.
+
+\begingroup
+\small
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.12}
+\begin{longtable}{|p{0.20\textwidth}|p{0.38\textwidth}|p{0.34\textwidth}|}
+\caption{Candidate requirement groups and documented consolidation decisions.}
+\label{tab:candidate-requirements}\\
+\hline
+\textbf{Candidate group} & \textbf{Candidate requirement} & \textbf{Disposition / evidence boundary}\\
+\hline
+\endfirsthead
+\hline
+\textbf{Candidate group} & \textbf{Candidate requirement} & \textbf{Disposition / evidence boundary}\\
+\hline
+\endhead
+Event intake and context & Accept supported network/security events, normalize them, and preserve available contextual information needed for later analysis. & Retained as separate ingestion, normalization, and context-preservation requirements (FR-001--FR-003). \\
+
+Detection methods & Use both defined rules and a selected ML-based component to identify supported suspicious scenarios. & Both methods were retained because they serve related but distinct purposes. The selected model must still be evaluated on the target hardware (FR-004--FR-005). \\
+
+Incident and risk handling & Preserve evidence, classify incidents as Low, Medium, or High, and calculate risk using documented available context. & Retained. Incident records, risk classification, and contextual risk scoring remain distinguishable, and the risk method must be documented (FR-006--FR-008). \\
+
+Explanation and recommendation & Make principal evidence and a proposed response understandable to an administrator. & Explanation and recommendation were consolidated as one functional obligation, while the restriction that GenAI cannot make or bypass the final decision remains a separate safety constraint (FR-009 and safety baseline). \\
+
+Response control & Prevent a risk score or model output from independently triggering an unrestricted disruptive action. & Risk was deliberately not merged with enforcement. Safety validation, explicit administrator authority, bounded actions, and auditability remain distinct obligations. \\
+
+Fortinet integration & Support ingestion or other approved interactions when a compatible authorized environment exists. & Retained conditionally. A local simulation or interface test does not prove external Fortinet integration (FR-001 and integration constraints). \\
+\hline
+
+Review, appeal, and reports & Support an administrator's incident review, evidence-based appeal workflow, appeal evidence package, and incident/system reporting. & Retained in the downstream FR baseline (FR-010--FR-013), with prototype validation still required and no claim of real-user effectiveness. \\
+
+Performance and deployment & Measure latency, throughput, resource use, and execution feasibility under a defined workload on selected hardware. & Retained as measurement and feasibility obligations. The controlling SRS does not establish universal numerical acceptance thresholds. \\
+\hline
+
+\end{longtable}
+\endgroup
+
+The resulting design keeps detection, contextual risk assessment, recommendations, authorization, and execution distinct. Hardware selection, interfaces, thresholds, and real-world effectiveness remain to be confirmed.
+
+\subsection{Requirements Consolidation and Validation}\label{subsec:requirements-consolidation}
+
+The review retained canonical functional requirements \textbf{FR-001--FR-013} and controlling SRS non-functional requirements \textbf{NFR-001--NFR-005}. Detection outputs cannot authorize actions; incident records and action-audit records serve different purposes; GenAI remains advisory; Fortinet integration is conditional; and performance requires testing rather than assumed values. No customer-approved or industrial requirements are claimed.
+
+A separate, supplementary register contains \textbf{NFR-01--NFR-09}. These identifiers differ from the canonical SRS numbering, and their numerical limits remain provisional pending reconciliation and approval. The current functional baseline expresses FR-013 as a \emph{shall} requirement; supervisor sign-off of that priority remains necessary. All verification described below is planned unless accompanied by executed test evidence.
+
+\subsection{Assumptions and Constraints}\label{subsec:analysis-assumptions-constraints}
+
+\subsubsection{Assumptions}
+\begin{itemize}
+  \item Representative events can be replayed in an isolated, authorized lab; public datasets support offline detection tests, not production-SME claims.
+  \item A Raspberry Pi or mini-PC and, conditionally, a compatible Fortinet environment may be available; neither final hardware nor interface is confirmed.
+  \item The team will define the event schema, risk logic, supported scenarios, evaluation procedures, and acceptance criteria before implementation testing.
+\end{itemize}
+
+\subsubsection{Technical and resource constraints}
+Normalized records must preserve available context without inventing absent fields. Detection evidence, model confidence, and incident risk must remain distinguishable and versioned for reproducible tests. The supplementary plan assumes, \emph{for planning only}, at least four CPU cores and 4~GiB RAM, a workload of 10 events/s for 10 minutes, three runs, a 16~GiB test partition, and a 24-hour storage test. These figures are \textbf{not approved hardware specifications or pass/fail thresholds}. Final device, datasets, data splits, risk formula, model, and performance criteria are still open. The associated engineering constraints, alternative choices, and planned evidence are consolidated in Table~\ref{tab:engineering-constraints-tradeoffs}; the table distinguishes documented design boundaries from decisions and tests that remain open.
+
+\subsubsection{Safety, security, and privacy constraints}
+The Grade-I prototype is restricted to observation, detection, risk assessment, explanation, and \emph{advisory} response recommendations. It excludes autonomous blocking, quarantine, unapproved firewall changes, and testing on third-party networks. Any future enforcement requires an approved action set, safety validation, explicit administrator approval, and a compatible authorized lab. Insufficient evidence, invalid inputs, or component failures must not trigger unsafe action. Access control, auditability, and protection of sensitive records are required, but the detailed data policy, roles, and retention period are unresolved.
+
+\subsubsection{Scope boundaries}
+Included functions are supported event ingestion and normalization; rule-based and ML-based detection; incident evidence and Low/Medium/High risk assessment; explanations and recommendations; administrator review, appeal support, reporting, and performance/health measurements. Actual enforcement, fixed Fortinet APIs, a selected ML model, verified SME deployment, and industrial validation are not established.
+
+\subsection{Functional Requirements}\label{subsec:functional-requirements}
+
+Table~\ref{tab:functional-requirements} records the controlling FR baseline and \emph{planned} verification. FR-001--FR-003 cover event ingestion/context; FR-004--FR-005 detection; FR-006--FR-009 incident, risk, and recommendation; FR-010--FR-012 review and appeals; and FR-013 reporting. A detected event does not necessarily create an incident or lead to an action.
+
+\begingroup
+\small
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.12}
+\begin{longtable}{|p{0.12\textwidth}|p{0.40\textwidth}|p{0.15\textwidth}|p{0.25\textwidth}|}
+\caption{Functional requirements and planned verification.}\label{tab:functional-requirements}\\
+\hline
+\textbf{ID} & \textbf{Requirement} & \textbf{Source} & \textbf{Planned verification}\\
+\hline
+\endfirsthead
+\hline
+\textbf{ID} & \textbf{Requirement} & \textbf{Source} & \textbf{Planned verification}\\
+\hline
+\endhead
+FR-001 & The system shall ingest supported security and network events from defined prototype sources, including simulated/demo events and Fortinet logs when an authorized integration environment is available. & SRC-001, SRC-005 & Ingestion tests with representative supported sources; Fortinet tests only if the authorized environment is available. \\
+
+FR-002 & The system shall normalize supported incoming events into a unified internal representation before downstream detection and risk processing. & SRC-001 & Schema and normalization tests using representative input events. \\
+
+FR-003 & The normalized representation shall preserve available security/context information needed downstream, including time, source/destination, protocol/port, device context, action, and relevant traffic/security attributes. & SRC-001 & Schema validation and representative-event tests for preservation of available context. \\
+
+FR-004 & The system shall perform rule-based detection for defined suspicious IoT and network scenarios. & SRC-001 & Controlled tests with documented benign and suspicious scenarios. \\
+
+FR-005 & The system shall provide an ML-based detection component capable of operating on the selected target hardware. & SRC-001, SRC-002 & Evaluation on representative labelled data plus controlled execution and profiling on the selected hardware. \\
+
+FR-006 & The system shall create an incident/security record when a supported detection condition requires incident handling, retaining relevant available evidence and the detection source. & SRC-001, SRC-004 & Controlled incident-generation tests and inspection of records. \\
+
+FR-007 & The system shall assign detected incidents to documented Low, Medium, or High risk categories using the defined project risk logic. & SRC-001 & Controlled scoring scenarios compared with the documented risk logic. \\
+
+FR-008 & The risk-scoring logic shall use documented contextual inputs available to the prototype, such as device context, destination zone, port, traffic behavior, event severity, and detection confidence where available. & SRC-001 & Test cases that vary documented inputs and inspect resulting risk behavior. \\
+\hline
+
+FR-009 & The system shall provide an administrator-readable incident explanation, principal supporting evidence, and a proposed response recommendation. & SRC-001 & Scenario review of explanations/recommendations against known cases and their available evidence. \\
+
+FR-010 & The administrator interface shall allow authorized administrators to review incidents, risk, evidence, recommendations, approval state, and supported response actions. & SRC-001, SRC-004 & Functional interface tests and controlled administrator-workflow scenarios. \\
+
+FR-011 & The system shall maintain an evidence-based appeal/review workflow for supported blocked-device scenarios. & SRC-001 & End-to-end appeal scenario using a controlled test device and review of workflow records. \\
+
+FR-012 & The system shall provide available information needed to review an appeal, including device information, incident time, reason, triggering evidence, risk, applied rule, decision source, confidence, recommendation, and behavior analysis where available. & SRC-001 & Evidence-completeness tests using generated appeal cases with known available fields. \\
+
+FR-013 & The system shall generate incident and system reports from stored security and operational information. & SRC-001 & Report-generation tests using controlled incidents and known stored information. \\
+\hline
+
+\end{longtable}
+\endgroup
+
+\subsection{Non-Functional Requirements}\label{subsec:non-functional-requirements}
+
+The canonical NFRs in Table~\ref{tab:srs-nfr} cover processing latency/throughput, CPU/memory/storage use, edge feasibility, health reporting, and controlled rule/model changes. Numerical performance limits remain unfrozen until the workload and target hardware are selected.
+
+\begingroup
+\small
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.12}
+\begin{longtable}{|p{0.12\textwidth}|p{0.42\textwidth}|p{0.15\textwidth}|p{0.25\textwidth}|}
+\caption{Non-functional requirements in the controlling SRS.}\label{tab:srs-nfr}\\
+\hline
+\textbf{ID} & \textbf{Requirement} & \textbf{Source} & \textbf{Planned verification}\\
+\hline
+\endfirsthead
+\hline
+\textbf{ID} & \textbf{Requirement} & \textbf{Source} & \textbf{Planned verification}\\
+\hline
+\endhead
+NFR-001 & The system shall measure event-processing latency and throughput under representative prototype workloads. Final numerical acceptance limits are not frozen. & SRC-001, SRC-002 & Controlled workload benchmark with recorded timestamps, workload characteristics, hardware, and throughput. \\
+
+NFR-002 & The system shall measure CPU utilization, memory usage, and storage consumption during representative operation on the selected target hardware. Limits depend on platform/workload selection and measurement. & SRC-001, SRC-002 & Resource profiling under representative normal and loaded scenarios. \\
+
+NFR-003 & The selected ML model and supporting services shall be evaluated against the practical resource constraints of the selected Raspberry Pi or mini-PC before any deployment-feasibility claim. & SRC-001, SRC-002, SRC-005 & Target-hardware execution with resource profiling and representative workload measurement. \\
+
+NFR-004 & Core services shall expose enough health/status information to identify relevant service-availability failures during operation. & SRC-001 & Controlled service-failure/recovery tests and inspection of reported health/status. \\
+
+NFR-005 & The system should support controlled detection-rule updates and ML-model replacement or retraining without redesigning the complete architecture; automated production retraining is not implied. & SRC-001, SRC-005 & A representative controlled rule update and model-version replacement/retraining scenario.\\
+\hline
+\end{longtable}
+\endgroup
+
+\paragraph{Supplementary detailed NFR criteria.}
+The proposals in Table~\ref{tab:detailed-nfr-proposals} are retained for planning and traceability but \textbf{do not supersede} NFR-001--NFR-005. Their numerical values and test cases require baseline reconciliation and supervisor approval; the ML performance threshold is deliberately unset.
+
+\begingroup
+\small
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.10}
+\begin{longtable}{|p{0.10\textwidth}|p{0.42\textwidth}|p{0.18\textwidth}|p{0.24\textwidth}|}
+\caption{Proposed / Non-canonical NFR Criteria from the separate register; numeric targets are provisional unless stated otherwise.}\label{tab:detailed-nfr-proposals}\\
+\hline
+\textbf{ID} & \textbf{Proposed criterion} & \textbf{Status} & \textbf{Planned verification}\\
+\hline
+\endfirsthead
+\hline
+\textbf{ID} & \textbf{Proposed criterion} & \textbf{Status} & \textbf{Planned verification}\\
+\hline
+\endhead
+NFR-01 & p95 latency from normalized-event readiness to completed detection/risk result: $\leq 2{,}000$~ms; sustain 10 events/s for 10 minutes and complete at least 6,000 events; no unexplained event loss or continuously increasing queue depth during the final 5 minutes. & Provisional; approval required. & Replay unique event IDs in three runs; record timestamps, counts, queue depth, median/p95/maximum latency, and warm-up treatment. SRC-001, SRC-002, SRC-005. \\
+\hline
+
+NFR-02 & CPU mean $\leq 70\%$ and p95 $\leq 90\%$ in the final 5 minutes; p95 total system RAM use $\leq 80\%$ of installed RAM with no out-of-memory termination; assumed 16~GiB application/test partition uses $\leq 11.2$~GiB after a 24-hour representative replay. & Provisional; approval required. The 16~GiB partition and 24-hour workload are assumptions. & Sample CPU/memory at intervals no greater than one second; record storage before/after, OOM/swap events, and record counts. SRC-001, SRC-002, SRC-005. \\
+
+NFR-03 & Health status reflects a supported core-service failure within 10 seconds in 10/10 controlled trials per service; zero unauthorized disruptive actions across at least 10 applicable failure scenarios, each repeated three times. & Health target provisional; zero unauthorized actions is a qualitative safety constraint. & Inject service/model failures and Fortinet connection/permission failures where applicable; verify rejection, pending approval, or reported failure without unsafe fallback. SRC-003, SRC-004, SRC-005. \\
+
+NFR-04 & 100\% of documented negative authorization tests are denied; 100\% of positive tests stay within the test role's permissions; zero unsupported or unapproved disruptive actions execute. & Qualitative constraint; objective verification defined for a finite test matrix. & Test unauthenticated access, invalid credentials, insufficient privileges, and unsupported actions; inspect integration permissions. SRC-001, SRC-004, SRC-005. \\
+
+NFR-05 & 100\% of 30 scripted incident cases and 30 scripted action-lifecycle cases contain all fields applicable to state, including incident ID, detection source, risk, recommendation, safety-validation result, approval state, action/result, and actor where applicable. & Provisional; approval required. & Compare records against the applicable-field checklist across successful, rejected, failed, cancelled, and review/appeal cases. SRC-001, SRC-003, SRC-004. \\
+
+NFR-06 & In 30 scripted explanation cases, 100\% include available context, detection source when known, risk category, recommendation, and advisory status; zero disruptive actions execute solely because of GenAI output; missing evidence is marked unavailable; approval is unavailable before required safety validation. & Qualitative constraint; objective verification defined. & Compare generated outputs with known incidents and attempt direct/indirect action paths from the GenAI component; inspect relevant interface states. SRC-001, SRC-003, SRC-004, SRC-006. \\
+
+NFR-07 & Record 100\% of applicable evaluation metadata, including dataset/version, class counts, preprocessing, split strategy, random seed where applicable, model/configuration, threshold, software versions, confusion matrix, accuracy, precision, recall, F1-score, and false-positive rate; repeat the frozen evaluation three times. The minimum ML performance threshold remains unfrozen. & Metadata target provisional; ML performance threshold not yet set. & Evaluate baseline and candidate on the same leakage-safe split, recalculate metrics, keep the test set separate from tuning, and report nondeterminism. SRC-001, SRC-002, SRC-005. \\
+\hline
+
+NFR-08 & All documented supported Fortinet integration scenarios must pass in the approved test matrix; injected timeouts, permission failures, invalid requests, and disconnections must not cause unsafe fallback actions. If no authorized environment exists, external integration is marked not validated. & Qualitative constraint; verification is conditional on the authorized environment. & Record product/version, interface, permissions, configuration, and outcomes; test only in an authorized lab. SRC-001, SRC-004, SRC-005. \\
+
+NFR-09 & One valid rule update and one valid model replacement succeed in the implemented scope; an invalid/incompatible artifact is rejected without silently becoming active; defined unauthorized record-access tests fail; seeded test secrets do not appear in ordinary logs, reports, or GenAI prompts. & Qualitative constraint; update/data-handling mechanism and acceptance details require confirmation. & Test valid/invalid versioned artifacts, inspect active versions/logs, test role-based record access, and scan outputs for seeded test secrets. SRC-001, SRC-004, SRC-005. \\
+\hline
+
+\end{longtable}
+\endgroup
+
+Any later experiment must record hardware, software/model versions, event mix, data provenance, measurement boundaries, and deviations from these provisional assumptions before results can be interpreted.
+
+\subsection{Summary}\label{subsec:analysis-summary}
+
+The requirements analysis produced traceable FR/NFR baselines with explicit source and verification links. Open decisions include hardware, integration interfaces, schemas, risk thresholds, authorization details, and test acceptance criteria. The following design describes the \emph{proposed} workflow; it does not demonstrate implementation, operational safety, or production readiness.
+
+\section{Design}\label{sec:sentinelbox-design}
+
+This section defines SentinelBox's functional architecture and external interactions without assuming a fixed process topology, database, API framework, network deployment, or selected ML model. All disruptive response functionality remains outside the current Grade-I implementation scope.
+
+\subsection{Design Objectives and Principles}\label{subsec:design-objectives}
+
+The design preserves source evidence and context, separates rule matches from ML predictions, distinguishes model confidence from incident risk, and keeps explanations/recommendations advisory. Policy validation and administrator authority are separate gates. External actions, if approved in a future scope, require authorized equipment, a supported interface, and recorded outcomes; approval alone does not establish successful execution.
+
+\subsection{System Boundary and External Actors}\label{subsec:design-boundary-actors}
+
+The \emph{SentinelBox System} contains UC-01--UC-10. Its four specified external actors are shown in Table~\ref{tab:design-actors}; detectors, risk logic, and storage are internal responsibilities, not extra actors.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{External actors and their interaction boundaries in the proposed design.}
+\label{tab:design-actors}
+\begin{tabular}{|p{0.10\textwidth}|p{0.25\textwidth}|p{0.53\textwidth}|}
+\hline
+\textbf{ID} & \textbf{External actor} & \textbf{Interaction with SentinelBox}\\
+\hline
+ACT-01 & SME Administrator & Reviews incidents, evidence, risk, explanations, recommendations, and response state; approves or rejects a validated proposed response; reviews appeal cases; and requests reports. The administrator must be authorized, although the detailed role and permission model remains open.\\
+\hline
+ACT-02 & Event Source & Supplies supported security and network events. This actor includes the simulated or demonstration event generator and other event sources explicitly defined for the prototype.\\
+\hline
+ACT-03 & FortiGate & May provide firewall/security logs through the event-ingestion interface when an authorized, available, and compatible environment exists. A possible future response path is discussed for UC-08, but the supplied use-case diagram does not show an ACT-03--UC-08 association. The exact product, interface, permissions, and supported actions remain open.\\
+\hline
+ACT-04 & External LLM Provider & Receives only incident information permitted for external processing and returns an explanation and proposed response recommendation through an external API. The provider, API, transmitted fields, and failure policy have not been selected.\\
+\hline
+\end{tabular}
+\end{table}
+
+The associations visibly represented in Figure~\ref{fig:sentinelbox-use-case-diagram} are ACT-01 with UC-05/07/09/10, ACT-02 with UC-01, ACT-03 with UC-01, and ACT-04 with UC-04. The diagram does not show an ACT-03--UC-08 association. Within the system boundary, UC-01 includes UC-02; UC-03 extends UC-02 when an incident is warranted; UC-04 extends UC-03 when explanation is needed; and UC-07 includes the mandatory UC-06 safety-validation step. UC-08 is retained in the use-case model as a conditional future execution scenario, but the supplied figure does not depict a FortiGate connection to it. It must therefore not be interpreted as an available or active Grade-I enforcement function. Figure~\ref{fig:sentinelbox-system-block-diagram} is a component-level high-level architecture view, not a separate context-only diagram. The external context and boundaries are described by Tables~\ref{tab:analysis-actors} and~\ref{tab:design-actors}, but a dedicated context diagram is not present in the supplied set of figures and remains an open diagram deliverable. The existing images are retained unchanged in this revision.
+
+\subsection{Event Acquisition and Security Analysis}\label{subsec:design-event-analysis}
+
+ACT-02, or ACT-03 when an authorized FortiGate log interface is available, supplies supported events to UC-01. UC-02 normalizes accepted events, preserves available time, source/destination, protocol/port, device, action, and traffic context (FR-002--FR-003), and applies rule-based and ML detection (FR-004--FR-005). Unsupported or invalid events must not be treated as valid. Rule matches, model classifications, and confidence remain separately identifiable. The final schema, duplicate handling, detector ordering/fusion, failure behavior, and Fortinet log interface remain open.
+
+\subsection{Incident Assessment and External AI Assistance}\label{subsec:design-incident-ai}
+
+When detection warrants handling, UC-03 creates an incident record linking source evidence and detection output (FR-006). Documented contextual logic assigns Low, Medium, or High risk (FR-007--FR-008); score formula, thresholds, and missing-input behavior await confirmation. For applicable incidents, UC-04 submits only permitted context through an adapter to ACT-04, an external LLM, to request advisory explanations and recommendations (FR-009). Invalid outputs are not accepted as actionable; service failures leave incident evidence available. The provider, API, transmitted fields, and data policy remain unselected.
+
+\subsection{Administrator Review, Safety Validation, and Response Control}\label{subsec:design-response-control}
+
+UC-05 provides authorized administrators with incidents, evidence, risk, recommendations, and recorded response states (FR-010). UC-06 checks a proposed response against supported actions and safety/policy constraints; missing evidence, failed validation, or unsupported actions cannot enable execution. UC-07 then records the administrator's approval or rejection. A recommendation, risk score, or passed validation cannot independently authorize an action.
+
+UC-08 is retained as a \emph{conditional future} FortiGate execution scenario. Any such path would require successful safety validation, explicit administrator approval, an action within the supported allowlist, and an authorized, compatible interface; failures and unknown outcomes would be recorded rather than reported as success. The supplied use-case diagram does not draw an association between ACT-03 and UC-08, so the figure does not represent a currently available FortiGate execution connection. Grade I has \textbf{no autonomous live blocking, quarantine, or firewall changes}. Incident records and action audits remain distinct, with detailed action schema, retention, and fallback policies still open.
+
+\subsection{Appeal, Reporting, and Operational Support}\label{subsec:design-operations}
+
+UC-09 supports evidence-based administrative review of a supported blocked-device/appeal scenario, without implying the prototype has blocked any real device (FR-011--FR-012). UC-10 produces incident and system reports from available stored information (FR-013). NFR-001--NFR-005 require performance/resource measurement, target-hardware feasibility checks, health visibility, and controlled maintenance. Report formats, appeal provenance, selected hardware, workload, and update procedures remain to be specified.
+
+\subsection{Engineering References and Design Constraints}\label{subsec:design-standards}
+
+The university's \emph{Free Engineering Standards and Learning Resources} document is a resource guide, not a requirement to adopt every listed reference. It distinguishes shared engineering references from specialised or conditional references that apply only when the corresponding technology or function is used \cite{sboxMSAStandardsGuide2026}. The references discussed in this section are selected from that guide according to their stated scope and applicability, then assessed against SentinelBox's documented functions, design boundaries, and available evidence. Shared references are treated as general engineering guidance, while specialised or conditional references are considered only where the corresponding technology or function is relevant to the proposed design. A reference is not treated as a mandatory system requirement merely because it appears in the university guide.
+
+The status terms used in Tables~\ref{tab:design-standards} and~\ref{tab:engineering-constraints-tradeoffs} describe the evidence available for this project. \emph{BACKGROUND} identifies a recognised reference used for context, without a formal project mapping or adoption claim. \emph{PLANNED} identifies a candidate reference for a later design or verification activity. \emph{OPEN} identifies a project decision or applicability question that has not been resolved. \emph{NOT APPLICABLE} identifies an item that is not supported by the current evidenced design. No standard or recognised reference in Table~\ref{tab:design-standards} is classified as \emph{APPLIED}; no formal standards adoption, conformity assessment, certification, or completed standards-based test is evidenced. In Table~\ref{tab:engineering-constraints-tradeoffs}, \emph{APPLIED (analysis only)} means that a constraint is documented in the project analysis; it does not mean that it has been implemented or verified in software.
+
+Table~\ref{tab:design-standards} maps the selected and screened references to their applicable principles, actual SentinelBox constraints, requirement/design links, planned verification, and evidence status. The listed verification activities are plans, not reported results.
+
+\begingroup
+\small
+\setlength{\tabcolsep}{2.2pt}
+\renewcommand{\arraystretch}{1.10}
+\newcommand{\standardsCell}[1]{\begin{minipage}[t]{\linewidth}\raggedright #1\end{minipage}}
+\begin{longtable}{|p{0.15\textwidth}|p{0.31\textwidth}|p{0.33\textwidth}|p{0.16\textwidth}|}
+\caption{Standards and recognised references: applicability, project constraints, design links, and evidence status.}\label{tab:design-standards}\\
+\hline
+\textbf{Reference} & \textbf{Principle and actual project constraint} & \textbf{FR/NFR decision and planned verification / evidence} & \textbf{Status}\\
+\hline
+\endfirsthead
+\hline
+\textbf{Reference} & \textbf{Principle and actual project constraint} & \textbf{FR/NFR decision and planned verification / evidence} & \textbf{Status}\\
+\hline
+\endhead
+\standardsCell{OMG UML 2.5.1 \cite{sboxOMGuml251}} & \standardsCell{\textbf{Principle:} formal notation for system boundaries, actors, use cases, and relationships. \textbf{Project constraint:} the supplied use-case image does not show ACT-03--UC-08, and Figure 3.1 is a component-level architecture view rather than a separate context-only diagram.} & \standardsCell{\textbf{Link/decision:} system boundary and UC-01--UC-10; FR-001--FR-013. Retain the supplied figures and describe only visible relationships; do not claim full UML conformance. \textbf{Planned evidence:} review actor/use-case associations and include/extend relationships against the controlled use-case specification. The connector and dedicated context-diagram gaps remain open; no formal conformance test is recorded.} & \standardsCell{BACKGROUND; diagram issues OPEN.}\\
+\hline
+\standardsCell{IEEE Computer Society SWEBOK Guide v4.0a \cite{sboxSWEBOKv40a}} & \standardsCell{\textbf{Principle:} recognised knowledge covering requirements, design, testing, and software quality. \textbf{Project constraint:} the thesis contains requirement and planned-verification links, but no formal SWEBOK-based lifecycle or adoption assessment is evidenced.} & \standardsCell{\textbf{Link/decision:} FR-001--FR-013 and NFR-001--NFR-005. Use as a general engineering reference, not a compliance standard. \textbf{Planned evidence:} audit whether each canonical requirement has a source, design link, and intended verification method; record gaps. This audit does not prove implementation testing.} & \standardsCell{BACKGROUND.}\\
+\hline
+\standardsCell{NIST SP 800-218, SSDF v1.1 \cite{sboxNISTSSDFv11}} & \standardsCell{\textbf{Principle:} secure software-development practices, including protected builds, dependency hygiene, and vulnerability remediation. \textbf{Project constraint:} no CI configuration, SBOM, dependency-scan output, secure-build evidence, or executed update-security test is supplied.} & \standardsCell{\textbf{Link/decision:} NFR-005 and supplementary security/update criteria in Table~\ref{tab:detailed-nfr-proposals}. Consider tailored secure-development and controlled-update practices without claiming SSDF adoption. \textbf{Planned evidence:} when the implementation repository/build pipeline is available, inventory dependencies, record scan findings, test authorised updates, and inspect logs for exposed test secrets. No run evidence is verified.} & \standardsCell{PLANNED; selection OPEN.}\\
+\hline
+\standardsCell{OpenAPI Specification v3.1.1 \cite{sboxOpenAPI311}} & \standardsCell{\textbf{Principle:} describes HTTP API contracts and their operations/schemas. \textbf{Project constraint:} a FastAPI/Swagger direction is mentioned, but no deployed API or exported OpenAPI document is evidenced. The actual generated specification version is not frozen.} & \standardsCell{\textbf{Link/decision:} FR-001--FR-003 and FR-010--FR-013 only if HTTP endpoints are selected. \textbf{Planned evidence:} if implemented, validate the exported schema against the selected contract and record the version shown by the generated artefact. No API schema or route test is verified.} & \standardsCell{PLANNED; API/version OPEN.}\\
+\hline
+\standardsCell{IETF RFC 9110 (HTTP Semantics) \cite{sboxRFC9110}} & \standardsCell{\textbf{Principle:} defines HTTP method semantics, status codes, and message behaviour. \textbf{Project constraint:} the project has not confirmed deployed HTTP routes or documented success/error status-code behaviour.} & \standardsCell{\textbf{Link/decision:} relevant to FR-001--FR-003 and FR-010--FR-013 if an HTTP API is selected. \textbf{Planned evidence:} test supported methods, success/error responses, and unauthorised-request handling against documented routes. No HTTP conformance or route/status-code test is verified.} & \standardsCell{PLANNED; API design OPEN.}\\
+\hline
+\standardsCell{NIST AI RMF 1.0 and Playbook \cite{sboxNISTAIRMF10}} & \standardsCell{\textbf{Principle:} voluntary AI-risk governance guidance for trustworthy design, development, use, and evaluation. \textbf{Project constraint:} the thesis separates predictions, incident risk, explanations/recommendations, and administrator approval, but no formal AI RMF mapping or adopted practice set is evidenced.} & \standardsCell{\textbf{Link/decision:} FR-005 and FR-007--FR-010. Keep model output, confidence, operational risk, recommendation, and approval separate; this design separation is not AI RMF adoption. \textbf{Planned evidence:} if a tailored mapping is selected, record relevant risks, owners, evaluation gaps, and evidence for selected outcomes. Use the guide-listed AI RMF 1.0 as a contextual reference, not as an approved project-control baseline.} & \standardsCell{BACKGROUND; mapping OPEN.}\\
+\hline
+\standardsCell{NIST AI 600-1 GenAI Profile \cite{sboxNISTAIGenAI6001}} & \standardsCell{\textbf{Principle:} risk-management guidance for generative-AI-specific risks, including confabulation and downstream use. \textbf{Project constraint:} the external provider, prompt/data policy, permitted tools, output schema, and evaluation rubric are not selected.} & \standardsCell{\textbf{Link/decision:} FR-009--FR-010 and supplementary NFR-06. Keep GenAI advisory; it cannot approve/execute a response or bypass safety/admin gates. \textbf{Planned evidence:} controlled incident cases should check unsupported claims, missing-evidence handling, and whether any output can trigger an action. No GenAI scenario run is verified.} & \standardsCell{PLANNED; design OPEN.}\\
+\hline
+\standardsCell{OWASP Top 10 for Large Language Model Applications \cite{sboxOWASPLLMTOP10}} & \standardsCell{\textbf{Principle:} threat taxonomy for security risks specific to applications using large language models. \textbf{Project constraint:} no prompt-injection or other LLM-threat scenario has been executed, and the GenAI integration design remains open.} & \standardsCell{\textbf{Link/decision:} FR-009--FR-010 and supplementary NFR-06. Use only applicable threat categories to shape the planned GenAI test cases; do not state OWASP controls have been adopted. \textbf{Planned evidence:} test direct/indirect prompt injection, unsupported tool/action paths, and policy-gate bypass attempts. The university-listed OWASP project is retained as a threat-awareness reference; the applicable release should be confirmed when the GenAI test plan is fixed. No test results are available.} & \standardsCell{PLANNED; threat mapping OPEN.}\\
+\hline
+\standardsCell{OWASP ASVS 5.0.0 \cite{sboxOWASPASVS500}} & \standardsCell{\textbf{Principle:} application/API security verification, including authentication and access control. \textbf{Project constraint:} administrator roles, identity provider, permission model, protected routes, and detailed data-access policy remain unresolved; no ASVS controls have been selected or tested.} & \standardsCell{\textbf{Link/decision:} FR-010--FR-012 and supplementary authorisation/data-handling criteria. Define the role/action permission mapping before selecting applicable ASVS checks; do not claim blanket compliance. \textbf{Planned evidence:} test unauthenticated, invalid-credential, insufficient-privilege, over-privileged, and protected-record access cases after role design. No test results are evidenced.} & \standardsCell{PLANNED; controls OPEN.}\\
+\hline
+\standardsCell{NIST Cybersecurity Framework 2.0 \cite{sboxNISTCSF20}} & \standardsCell{\textbf{Principle:} voluntary organisational cybersecurity-risk outcomes; it is not a product-certification scheme. \textbf{Project constraint:} SME is a target context, but no participating SME, organisational profile, or customer-approved governance assessment is evidenced.} & \standardsCell{\textbf{Link/decision:} project context, system boundary, and risk-design rationale. Retain as background unless an organisational profile and selected outcomes are documented. \textbf{Planned evidence:} if selected, map project objectives to a limited set of CSF outcomes and record unsupported/out-of-scope outcomes. No organisational implementation or conformance test is claimed.} & \standardsCell{BACKGROUND; use OPEN.}\\
+\hline
+\standardsCell{MITRE ATT\&CK and CWE \cite{sboxMITREATTACK,sboxCWE}} & \standardsCell{\textbf{Principle:} ATT\&CK classifies adversary tactics/techniques; CWE classifies software and hardware weaknesses. \textbf{Project constraint:} no source-backed ATT\&CK technique or CWE weakness mapping is verified. Dataset labels are not automatically ATT\&CK/CWE identifiers.} & \standardsCell{\textbf{Link/decision:} FR-004--FR-005 and any future threat-scenario catalogue. Use these taxonomies only where a supported event/scenario can be mapped with evidence. \textbf{Planned evidence:} record source, technique/weakness ID, rationale, and ambiguous/unmapped cases for any future mapping. No mappings are verified.} & \standardsCell{BACKGROUND; mappings OPEN.}\\
+\hline
+\standardsCell{NISTIR 8259A IoT Device Cybersecurity Capability Core Baseline \cite{sboxNISTIR8259A}} & \standardsCell{\textbf{Principle:} baseline guidance for cybersecurity capabilities of IoT devices that are manufactured, integrated, or acquired. \textbf{Project constraint:} the Raspberry Pi/mini-PC appliance role, OS, hardware, and update mechanisms are not selected; this reference does not assess the third-party IoT devices being monitored.} & \standardsCell{\textbf{Link/decision:} NFR-003/NFR-005 and appliance boundary. Revisit only for the SentinelBox appliance if its final product classification and connected-device role make the baseline relevant. \textbf{Planned evidence:} after hardware selection, inventory applicable identity, configuration, data-protection, access, update, and security-state capabilities. No datasheet/capability assessment is supplied.} & \standardsCell{BACKGROUND; applicability OPEN.}\\
+\hline
+\standardsCell{NIST Privacy Framework 1.0 \cite{sboxNISTPrivacyFramework10}} & \standardsCell{\textbf{Principle:} voluntary privacy-risk management where processed information includes personal data. \textbf{Project constraint:} actual event/incident fields, data classification, retention, redaction, and external-LLM data flow are unresolved; no privacy assessment is evidenced.} & \standardsCell{\textbf{Link/decision:} FR-003, FR-006, FR-012; data minimisation, access, retention, and permitted external processing remain constraints. \textbf{Planned evidence:} inventory actual fields, classify identifying data, define access/retention, and test unnecessary exposure in logs, reports, and prompts. No legal-compliance conclusion is made.} & \standardsCell{BACKGROUND; applicability OPEN.}\\
+\hline
+\standardsCell{OASIS MQTT Version 5.0 \cite{sboxOASISMQTT50}} & \standardsCell{\textbf{Principle:} IoT publish/subscribe transport when MQTT clients/brokers are part of the interface design. \textbf{Project constraint:} the current design defines generic event ingestion and does not document an MQTT broker or client.} & \standardsCell{\textbf{Link/decision:} FR-001 only at the generic ingestion boundary; no MQTT-specific design decision is made. Reconsider only if MQTT is selected as an actual source transport. \textbf{Evidence:} no MQTT protocol test is planned for the current design; if selected later, record broker/client versions and test message handling.} & \standardsCell{NOT APPLICABLE currently.}\\
+\hline
+\standardsCell{ETSI EN 303 645 V3.1.3 \cite{sboxETSI303645}} & \standardsCell{\textbf{Principle:} consumer Internet of Things cybersecurity baseline. \textbf{Project constraint:} SentinelBox is an SME security-monitoring appliance, not a consumer connected product; no consumer-IoT product or certification claim is made.} & \standardsCell{\textbf{Link/decision:} appliance/product boundary only. Do not apply this consumer-device baseline to monitored third-party IoT devices or imply conformity. \textbf{Evidence:} no conformity test applies to the current scope; reassess only if product classification or required device-security scope changes.} & \standardsCell{NOT APPLICABLE currently.}\\
+\hline
+\standardsCell{IETF RFC 7519 (JWT) \cite{sboxRFC7519}} & \standardsCell{\textbf{Principle:} defines the JSON Web Token representation format; it does not define a complete authentication/authorisation system. \textbf{Project constraint:} administrative access is required, but the authentication mechanism and token format are not selected.} & \standardsCell{\textbf{Link/decision:} FR-010 and future role/permission design. Do not infer JWT use from the requirement for authenticated administration. \textbf{Evidence:} no JWT-specific test is appropriate until JWT is confirmed; if selected, test token validation separately from role/permission enforcement.} & \standardsCell{NOT APPLICABLE currently; choice OPEN.}\\
+\hline
+\standardsCell{ONNX Intermediate Representation \cite{sboxONNXIR}} & \standardsCell{\textbf{Principle:} portable model-graph representation when cross-framework model exchange is required. \textbf{Project constraint:} the ML algorithm, model format, inference runtime, and exchange requirement are not selected.} & \standardsCell{\textbf{Link/decision:} FR-005 and NFR-003. Do not infer ONNX use from the inclusion of an ML component. \textbf{Evidence:} no ONNX conformance or inference-parity test applies unless the selected pipeline adopts ONNX.} & \standardsCell{NOT APPLICABLE currently; model/runtime OPEN.}\\
+\hline
+\end{longtable}
+\endgroup
+
+The screening above keeps the university guide's conditional references within their stated applicability. For example, MQTT is not assumed merely because the project monitors IoT events; JWT is not assumed merely because administrator authentication is required; and ONNX is not assumed merely because an ML component is planned. The guide also lists OpenTelemetry, Semantic Versioning, the NASA Systems Engineering Handbook, and NASA-HDBK-1009A. These are not presented as adopted project controls: no telemetry interoperability stack, public-API versioning policy, or model-based systems-engineering workflow has been selected or evidenced. They may be reconsidered if the corresponding implementation choices are made. Other specialised guide entries for medical imaging, healthcare data exchange, accessible-media applications, embedded MCU firmware, industrial fieldbus/middleware, or real-time audio/video are not carried into the SentinelBox baseline because no matching function or selected technology is evidenced in the current design. Likewise, standards listed as BACKGROUND are not treated as project requirements or proof of compliance. NIST AI RMF 1.0, NIST CSF 2.0, MITRE ATT\&CK/CWE, NISTIR 8259A, and the NIST Privacy Framework remain contextual references unless a specific mapping or assessment is approved and evidenced.
+
+\subsubsection{Engineering constraints and design trade-offs}
+
+The engineering analysis identifies fourteen constraints and design considerations. Two trade-offs are especially consequential at this stage. First, simulated/demo event replay is safer and more repeatable than an external FortiGate integration when no authorised compatible device and interface are available; however, replay cannot establish real Fortinet interoperability. Second, a Raspberry Pi may offer a smaller edge footprint, whereas a mini-PC may offer more resource headroom and maintainability; neither alternative can be preferred without a selected workload, device specifications, and measured resource profile. Both decisions therefore remain OPEN. The remaining constraints preserve the same distinction between a proposed design position and evidence that has not yet been produced.
+
+The status \emph{APPLIED (analysis only)} in Table~\ref{tab:engineering-constraints-tradeoffs} means that the constraint is stated in the project analysis; it does not mean that a control has been implemented, exercised, or verified in software. At the time of this review, no executed test logs, hardware datasheets, product/interface tests, or industrial input are available as evidence for the design decisions discussed here. Consequently, the verification activities below are all planned unless future artefacts demonstrate otherwise.
+
+\begingroup
+\small
+\setlength{\tabcolsep}{2.5pt}
+\renewcommand{\arraystretch}{1.10}
+\begin{longtable}{|p{0.15\textwidth}|p{0.27\textwidth}|p{0.24\textwidth}|p{0.28\textwidth}|}
+\caption{Engineering constraints, design trade-offs, requirement links, and planned evidence.}\label{tab:engineering-constraints-tradeoffs}\\
+\hline
+\textbf{Constraint area / status} & \textbf{Current design position / boundary} & \textbf{Trade-off or design consequence} & \textbf{FR/NFR link and planned verification}\\
+\hline
+\endfirsthead
+\hline
+\textbf{Constraint area / status} & \textbf{Current design position / boundary} & \textbf{Trade-off or design consequence} & \textbf{FR/NFR link and planned verification}\\
+\hline
+\endhead
+Safety boundary\newline\emph{APPLIED (analysis only)} & Current Grade-I position is monitoring, detection, risk assessment, explanation/recommendation, and administrator review. Autonomous blocking, quarantine, and live firewall-rule changes are excluded. & Advisory operation reduces the risk of harmful automatic action but may sacrifice immediate response speed. Any later enforcement requires a separately approved, bounded action set and authorised test environment. & FR-006--FR-010 and the safety boundary. Planned failure-injection tests should count unauthorised disruptive actions and verify that missing evidence, invalid inputs, or component failures do not trigger an action. No run log is verified.\\
+\hline
+Fortinet integration\newline\emph{PLANNED; interface OPEN} & Use simulated/demo events until a compatible FortiGate, interface, permissions, and authorised lab are available. Actual external integration is not established. & \textbf{Trade-off 1:} simulation/replay improves safety and repeatability but cannot prove interoperability; a real authorised integration provides stronger interface evidence but depends on access, product/version, and permission constraints. & FR-001 and FR-003; supplementary NFR-08. If access is granted, record product/firmware, interface, permissions, accepted/rejected log samples, and error behaviour. Otherwise report external integration as NOT VALIDATED.\\
+\hline
+Edge hardware and resources\newline\emph{PLANNED; device OPEN} & Raspberry Pi or mini-PC remains the candidate platform; no exact board, configuration, datasheet, or resource envelope is selected. & \textbf{Trade-off 2:} Raspberry Pi offers a compact edge form factor; a mini-PC may offer greater CPU/RAM/storage headroom and serviceability. No cost, power, or performance advantage is assumed without device-specific evidence. & FR-005 and NFR-001--NFR-003. After device selection, run a defined workload and record latency, throughput, CPU, RAM, storage, power if measurable, and run-to-run variation. No benchmark or datasheet is verified.\\
+\hline
+Event schema and missing data\newline\emph{PLANNED; schema OPEN} & Normalize only supported event sources and preserve fields that are actually available; do not fabricate missing context. The unified schema and required/optional fields are not frozen. & Strict validation improves data quality but may reject malformed inputs; permissive parsing may increase ingestion coverage while carrying uncertainty downstream. Missing values must remain explicitly unknown. & FR-001--FR-003. Feed valid, invalid, missing-field, and duplicate events; measure accepted/rejected counts, field completeness, and handling of unknown values. No parser/schema test is verified.\\
+\hline
+Detection baselines\newline\emph{PLANNED; evaluation design OPEN} & Rule-only, ML-only, and combined detection are candidate baselines; no model, data split, class mapping, or comparative result is verified in this evidence package. & Rules are relatively transparent and deterministic; ML may capture broader patterns but introduces model complexity, resource use, and false-alert risks. A hybrid approach must be evaluated rather than presumed superior. & FR-004--FR-006 and supplementary NFR-07. Compare supported baselines on the same qualified data and leakage-safe split; record confusion matrices, precision, recall, F1, FPR, class distribution, and resource use. No evaluation record is verified.\\
+\hline
+Risk versus detection confidence\newline\emph{APPLIED (analysis only)} & The analysis distinguishes model confidence from the Low/Medium/High incident-risk category; neither is direct authority to execute a response. & A contextual risk score may improve prioritisation, but can mislead when context is incomplete or the rubric is not justified. Confidence, severity, and operational risk must not be conflated. & FR-007--FR-008. Planned scenario checks should vary event severity, device/network context, and model confidence independently, then record resulting categories and missing-evidence outcomes. No scoring implementation is verified.\\
+\hline
+GenAI evidence grounding and policy gate\newline\emph{PLANNED; GenAI design OPEN} & GenAI may explain available evidence and recommend responses; it must mark unknown fields and must not bypass policy validation or administrator authority. Provider, prompt, data flow, and evaluation rubric remain unselected. & LLM flexibility may improve explanation quality but increases confabulation, prompt-injection, latency, and external-data exposure risks. The response process therefore keeps GenAI advisory and outside the action-authorisation path. & FR-009--FR-010 and supplementary NFR-06. Planned controlled cases should count unsupported claims, omitted evidence, unsafe tool/action paths, and policy-gate bypass attempts. No GenAI scenario log is verified.\\
+\hline
+Administrator identity, authorisation, and auditability\newline\emph{PLANNED; role model OPEN} & Privileged operations require authenticated, authorised administration, and the decision lifecycle must be reconstructable. Identity provider, role/action permission model, audit schema, and retention are unresolved. & Stronger controls and fuller audit records increase implementation and storage effort but improve accountability and reduce unauthorised access. Incident records and action-audit records remain distinct. & FR-006, FR-010, FR-013; supplementary NFR-04/NFR-05. Define role/action permissions and required audit fields; test unauthenticated, invalid-credential, insufficient-role, and record-access cases. No role/audit test is verified.\\
+\hline
+Appeal/review without unapproved enforcement\newline\emph{PLANNED; blocked-state semantics OPEN} & Appeal support is retained, but Grade-I scenarios must use simulated/replayed blocked-device states unless an authorised action scope is approved. No real block or revoke operation is evidenced. & A real reversal may appear more realistic but carries operational risk; a synthetic/replayed case is safer and repeatable but does not prove live enforcement or real-user effectiveness. & FR-011--FR-012. Use synthetic cases to check evidence completeness, explicit unknown fields, review states, and links to the original incident. Confirm that the UI does not imply a real device was blocked. No appeal execution is verified.\\
+\hline
+Data protection, privacy, and retention\newline\emph{PLANNED; data policy OPEN} & Preserve only approved security evidence, restrict raw logs and identifiers, and avoid exposing secrets or unnecessary personal data to external services. No data inventory or retention schedule is approved. & Richer evidence may improve review but increases confidentiality, retention, and storage exposure. Data minimisation and access restrictions may reduce available context; the balance must be documented, not assumed. & FR-003, FR-006, FR-012; supplementary NFR-09. Inventory actual fields, classify identifying data, define access/retention, and test seeded non-real secrets in logs, reports, and prompts. No privacy assessment is verified.\\
+\hline
+Controlled updates and safe failures\newline\emph{PLANNED; update mechanism OPEN} & Detection rules/models should be versioned and service failures reported; incompatible updates and unsafe fallback behaviour must be rejected. No build/update implementation is verified. & Easier updates support maintainability, but unreviewed rule/model changes may cause drift or security regressions. Controlled approval, version recording, and failure handling add process overhead. & NFR-004--NFR-005; supplementary NFR-03/NFR-09. In an isolated build, test valid/invalid updates, service stoppages, active-version records, and fail-safe behaviour. No update/service test is verified.\\
+\hline
+Dataset provenance and generalisation\newline\emph{PLANNED; dataset/split OPEN} & Public datasets may support offline detection experiments only after their provenance, labels, class balance, and split design are checked. They do not establish live SME or Fortinet performance. & Public benchmarks improve repeatability and comparability but may not represent the target network or operational consequences. Lab scenarios add controlled workflow evidence but do not establish production generalisation. & FR-005; NFR-001--NFR-003; supplementary NFR-07. Record dataset/version, preprocessing, label mapping, class counts, split/seed, and confusion matrices; separate tuning from held-out testing. No dataset evaluation record is verified.\\
+\hline
+Industrial/user validation\newline\emph{BACKGROUND; no verified input} & SME administrators are proposed stakeholder roles, not interviewed or customer-approved stakeholders. No industrial partner or real-user validation is evidenced. & Documentary and laboratory work can support a prototype design, but cannot validate real SME priorities, usability, or operational suitability. Claims must remain bounded until real evidence exists. & Stakeholder context and requirements provenance. If consultation occurs later, retain date, role, consent, advice, and resulting requirement decisions; otherwise state NO VERIFIED INDUSTRIAL INPUT. No industrial input is verified.\\
+\hline
+Appliance packaging and indicators\newline\emph{PLANNED; hardware scope OPEN} & LEDs, buttons, enclosure, display, and physical interfaces are not frozen; no board pinout, datasheet, voltage, or power evidence is supplied. & Physical indicators may improve local awareness but add GPIO, assembly, power, enclosure, and portability constraints. Their inclusion should depend on the selected board and approved prototype scope. & NFR-003 and the hardware design. After hardware selection, inspect the datasheet/pinout and test each approved indicator/button state and safe reset behaviour. No hardware datasheet or bench test is verified.\\
+\hline
+\end{longtable}
+\endgroup
+
+The reference and constraint mappings above are intended to make design reasoning traceable; they do not freeze the open decisions. In particular, the hardware choice, Fortinet access, schema, detection fusion, risk rubric, GenAI provider/data policy, administrator roles, privacy/retention rules, update mechanism, and appliance peripherals remain subjects for the next design and implementation phase. No standards-compliance, product-certification, production-readiness, or industrial-validation claim is made.
+
+\newpage
+\subsection{System Block Design}\label{subsec:system-block-design}
+
+Figure~\ref{fig:sentinelbox-system-block-diagram} presents the proposed high-level architecture, including the main internal processing stages and the external entities that interact with SentinelBox. Supported events enter through the ingestion interface; FortiGate logs are a conditional input that depends on an authorized and compatible integration environment. The internal flow proceeds through event normalization, rule-based and ML-based detection, incident recording and contextual risk assessment, and the generation of advisory explanations and response recommendations. These outputs are presented for safety/policy validation and administrator review. Logical storage retains incident evidence and audit records, while appeal, reporting, and health functions support the wider workflow. The proposed deployment target is either a Raspberry Pi or a mini-PC; the exact device has not been selected.
+
+The external LLM is shown as an advisory service: only incident information permitted for external processing may be sent to it, and its returned explanation or recommendation does not authorize an action. The architecture also indicates a conditional Fortinet integration path; this represents a proposed interface, not a verified connection or an active Grade-I enforcement capability. Any future action would remain subject to the safety and administrator-approval conditions described in Section~\ref{subsec:design-response-control}. Figure~\ref{fig:sentinelbox-system-block-diagram} is an architectural proposal, not evidence of implementation, integration, or production safety.
+
+\begin{figure}[htbp]
+\centering
+\IfFileExists{Figures/SentinelBox_High_Level_Architecture.png}{%
+  \includegraphics[width=0.95\textwidth]{Figures/SentinelBox_High_Level_Architecture.png}%
+}{%
+  \fbox{\parbox{0.72\textwidth}{\centering
+  Figure unavailable: \texttt{Figures/SentinelBox_High_Level_Architecture.png}.\\
+  Restore the original image asset before final PDF submission.}}%
+}
+\caption{High-level architecture of the proposed SentinelBox system, illustrating its main components, external entities, and data flows, including the controlled response workflow.}
+\label{fig:sentinelbox-system-block-diagram}
+\end{figure}
+
+\newpage
+\subsection{Use-Case Model}\label{subsec:design-use-case-model}
+
+Figure~\ref{fig:sentinelbox-use-case-diagram} shows the four external actors, the SentinelBox system boundary, and use cases UC-01--UC-10 with the associations and include/extend relationships visible in the supplied SVG. ACT-03 (FortiGate) is associated with UC-01 for the conditional provision of firewall/security logs. No ACT-03--UC-08 association is drawn; accordingly, the figure does not depict a FortiGate execution connection for UC-08. UC-08 is described in the accompanying design text as a conditional future scenario only and does not imply current live enforcement.
+
+\begin{figure}[htbp]
+\centering
+\includesvg[width=0.98\textwidth,keepaspectratio]{SentinelBox_Use_Case_Diagram}
+\caption{SentinelBox use-case diagram showing the four external actors, the system boundary, and the supplied use-case relationships. The ACT-03--UC-08 association is not depicted; UC-08 is a conditional future scenario.}
+\label{fig:sentinelbox-use-case-diagram}
+\end{figure}

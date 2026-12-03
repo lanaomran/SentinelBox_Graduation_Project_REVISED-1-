@@ -1,0 +1,73 @@
+
+\chapter{Conclusions and Grad II Work Plan}
+\label{chap:conclusions}
+
+\section{Conclusions}
+
+SentinelBox is proposed to address the challenges of IoT security monitoring in small and medium-sized enterprises (SMEs), where heterogeneous security events, limited resources, and the potential consequences of inappropriate security responses complicate incident management.
+
+The literature review examined IoT intrusion detection, lightweight edge-based machine learning, hybrid detection, risk assessment, explainable AI, and automated response. Existing studies demonstrate that these capabilities have already been investigated individually and in combination. However, differences in datasets, deployment conditions, and evaluation methods limit direct comparisons and the transferability of reported results to SME environments.
+
+The identified research gap concerns the limited and uneven evidence within the reviewed literature regarding the systematic evaluation of how heterogeneous detection and risk outputs can support safe, appropriate, and policy-constrained security recommendations under SME-oriented edge conditions. This gap remains provisional and does not imply that existing systems lack these capabilities.
+
+To investigate this gap, SentinelBox proposes an integrated, edge-oriented security-monitoring workflow combining event collection and normalization, rule-based and ML-based detection, incident recording, contextual risk assessment, explainable recommendations, and administrator review. Its expected engineering contribution is a traceable decision-support workflow that connects security evidence to risk-informed recommendations while preserving human oversight.
+
+During Graduation Project I, the team established the research foundation, requirements-analysis baseline, and preliminary system architecture. Implementation, detailed design decisions, and experimental validation remain incomplete. Therefore, no claims are made regarding improved detection accuracy, operational effectiveness, or production readiness.
+
+\section{Graduation Project II Work Plan}
+
+Graduation Project II will focus on completing the detailed design, implementing the proposed system, and evaluating its functionality and performance through controlled experiments.
+
+The main activities are:
+
+\begin{enumerate}
+
+    \item \textbf{Detailed System Design:}
+    Finalize the requirements baseline, target hardware,
+    component interfaces, event schema, data flow,
+    detection-combination logic, risk-scoring method,
+    and verification criteria.
+
+    \item \textbf{Component Development:}
+    Implement event ingestion, normalization, rule-based
+    and ML-based detection, incident recording, contextual
+    risk assessment, and administrator-facing functions.
+
+    \item \textbf{GenAI and Safe Response Design:}
+    Integrate advisory explanations and recommendations,
+    define policy-validation rules, and implement
+    administrator review and approval controls.
+    Fortinet integration remains conditional on an
+    authorized and compatible environment.
+
+    \item \textbf{System Integration and Testing:}
+    Integrate the components and perform functional,
+    security, and auditability tests using suitable
+    datasets and controlled laboratory scenarios.
+
+    \item \textbf{Performance Evaluation:}
+    Compare detection baselines using consistent evaluation
+    conditions and metrics, including precision, recall,
+    F1-score, and false-positive rate. Measure latency
+    and resource consumption, and evaluate recommendation
+    traceability and compliance with defined policies.
+
+    \item \textbf{Final Documentation and Demonstration:}
+    Document the implementation, experimental results,
+    limitations, and remaining issues. Complete the
+    final thesis and project demonstration.
+
+\end{enumerate}
+
+Throughout Graduation Project II, detection results,
+risk assessments, and GenAI recommendations will remain
+distinct from authorization and action execution.
+Autonomous disruptive actions are outside the current
+approved scope. Any future enforcement testing requires
+appropriate safety validation, explicit administrator
+approval, and an authorized compatible environment.
+
+The planned implementation and controlled evaluation
+will determine the feasibility of SentinelBox and the
+extent to which its proposed workflow addresses the
+identified research gap.

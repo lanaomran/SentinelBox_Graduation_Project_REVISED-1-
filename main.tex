@@ -1,0 +1,80 @@
+\documentclass[a4paper]{book}
+\usepackage{graphicx} % Required for inserting images
+\usepackage{svg} % Support for SVG images
+\graphicspath{{Figures/}}
+\usepackage{setspace}
+\usepackage{appendix}
+\usepackage{xcolor,colortbl}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{float}
+\usepackage{pdflscape}
+
+\usepackage[margin=1.0in]{geometry}
+
+\usepackage[utf8]{inputenc}
+\usepackage{csquotes}
+\usepackage[sorting=none]{biblatex}
+\addbibresource{References.bib}
+\usepackage[arabic,english]{babel}
+\usepackage{ragged2e}
+
+\newcommand{\ab}{\selectlanguage{arabic}}
+
+\newcommand{\en}{\selectlanguage{english}}
+
+\usepackage{fancyhdr}            % Permits header customization. See header section below.
+\fancypagestyle{plain}{
+    \lhead{}
+    \fancyhead[R]{}
+    \fancyhead[L]{}
+    \renewcommand{\headrulewidth}{0pt}
+    %\fancyfoot{}
+    \fancyfoot[C]{\thepage}
+}
+
+\pagestyle{fancy}
+\fancyhead[R]{}
+\fancyhead[L]{}
+\renewcommand{\headrulewidth}{0pt}
+%\fancyfoot{}
+    \fancyfoot[C]{\thepage}
+
+
+
+\begin{document}
+\pagenumbering{roman}
+\input{TitlePage}
+\onehalfspacing
+\addcontentsline{toc}{section}{Abstract}
+\input{Abstract}
+\input{Abbreviations}
+\tableofcontents
+
+\listoffigures
+\addcontentsline{toc}{section}{List of Figures}
+\listoftables
+\addcontentsline{toc}{section}{List of Tables}
+\newpage
+\pagenumbering{arabic}
+\input{Introduction}
+\input{Literature}
+\input{Proposed}
+\input{TimePlan}
+\input{Conclusion}
+
+\renewcommand{\bibname}{References}
+
+\printbibliography
+\addcontentsline{toc}{chapter}{References}
+
+
+%\input{bibliography}
+
+\appendix
+%\pagenumbering{gobble}
+
+\input{ArabicAbstract}
+\input{TitlePageArabic}
+
+\end{document}
